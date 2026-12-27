@@ -167,7 +167,7 @@ function renderPath() {
   if (!steps.length) return;
   pathState.i = Math.max(0, Math.min(pathState.i, steps.length - 1));
   const p = steps[pathState.i];
-  const pct = Math.round(pathState.i / steps.length * 100);
+  const pct = Math.round((pathState.i + 1) / steps.length * 100);
   $("#pathCount").textContent = `خطوة ${arNum(pathState.i + 1)} من ${arNum(steps.length)}`;
   $("#pathPct").textContent = arNum(pct) + "٪";
   $("#pathFill").style.width = pct + "%";
