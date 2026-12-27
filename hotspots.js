@@ -1,11 +1,11 @@
 /* قاموس الصور: أجزاء قابلة للضغط على كل رسمة */
 const HOTSPOTS = {
   heart: [
-    { k: "atrium", x: 26, y: 20, en: "atrium", ipa: "/ˈeɪtriəm/", syl: ["a","tri","um"], st: 0, ar: "الأذين" },
-    { k: "ventricle", x: 37, y: 38, en: "ventricle", ipa: "/ˈventrɪkəl/", syl: ["ven","tri","cle"], st: 0, ar: "البطين" },
-    { k: "valve", x: 32, y: 30, en: "valve", ipa: "/vælv/", syl: ["valve"], st: 0, ar: "الصمام" },
-    { k: "aorta", x: 45, y: 20, en: "aorta", ipa: "/eɪˈɔːrtə/", syl: ["a","or","ta"], st: 1, ar: "الأورطي (الشريان الأكبر)" },
-    { k: "artery", x: 18, y: 30, en: "artery", ipa: "/ˈɑːrtəri/", syl: ["ar","ter","y"], st: 0, ar: "شريان" }
+    { k: "atrium", x: 23, y: 24, en: "atrium", ipa: "/ˈeɪtriəm/", syl: ["a","tri","um"], st: 0, ar: "الأذين" },
+    { k: "ventricle", x: 23, y: 40, en: "ventricle", ipa: "/ˈventrɪkəl/", syl: ["ven","tri","cle"], st: 0, ar: "البطين" },
+    { k: "valve", x: 32, y: 31, en: "valve", ipa: "/vælv/", syl: ["valve"], st: 0, ar: "الصمام" },
+    { k: "aorta", x: 33, y: 11, en: "aorta", ipa: "/eɪˈɔːrtə/", syl: ["a","or","ta"], st: 1, ar: "الأورطي (الشريان الأكبر)" },
+    { k: "artery", x: 46, y: 13, en: "artery", ipa: "/ˈɑːrtəri/", syl: ["ar","ter","y"], st: 0, ar: "شريان" }
   ],
   lungs: [
     { k: "trachea", x: 32, y: 12, en: "trachea", ipa: "/ˈtreɪkiə/", syl: ["tra","che","a"], st: 0, ar: "القصبة الهوائية" },

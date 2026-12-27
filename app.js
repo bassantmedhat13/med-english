@@ -184,6 +184,13 @@ function wordsForStep(p) {
   return out;
 }
 
+function renderStrip() {
+  const el = $("#sysStrip");
+  if (!el || typeof SYS_INFO === "undefined") return;
+  el.innerHTML = SYS_INFO.map(s => `<button class="stripcard" data-sys="${s.k}">
+      <span class="stripimg">${SYS_SVG[s.k]}</span><span>${s.ar}</span></button>`).join("");
+}
+
 function renderPath() {
   const steps = pathSteps();
   if (!steps.length) return;
@@ -998,6 +1005,7 @@ document.addEventListener("click", e => {
 });
 
 /* ============ تشغيل ============ */
+renderStrip();
 renderPath();
 renderSilent();
 renderConnected();
