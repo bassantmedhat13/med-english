@@ -147,6 +147,7 @@ function renderReaderSentences() {
     <div class="rsent ${i === readerState.idx ? "active" : ""}" data-rs="${i}">
       ${s.split(/\s+/).map(w => `<button class="rword" data-rword="${w.replace(/"/g, "")}">${w}</button>`).join(" ")}
       <button class="rsay" data-rsay="${i}">🔊</button>
+      <button class="rsay" data-rshadow="${i}">🎤</button>
     </div>`).join("");
 }
 
@@ -167,7 +168,25 @@ function startReader() {
   renderReaderSentences();
 }
 
+function shadowSentence(i, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { btn.textContent = "المتصفح مش بيدعم المايك"; return; }
+  const rec = new SR();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+  btn.textContent = "🎤 بتسمع…";
+  rec.onresult = ev => {
+    const said = (ev.results[0][0].transcript || "").toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+    const target = readerState.sentences[i].toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+    const hit = target.filter(w => said.includes(w)).length;
+    btn.textContent = "🎤 " + Math.round(hit / Math.max(1, target.length) * 100) + "٪";
+  };
+  rec.onerror = () => { btn.textContent = "🎤 مش سامع"; };
+  try { rec.start(); } catch (e) { btn.textContent = "🎤 مش سامع"; }
+}
+
 document.addEventListener("click", e => {
+  const rsh = e.target.closest("[data-rshadow]");
+  if (rsh) { shadowSentence(+rsh.dataset.rshadow, rsh); return; }
   const rs = e.target.closest("[data-rsay]");
   if (rs) { readSentence(+rs.dataset.rsay); return; }
   const rw = e.target.closest("[data-rword]");
