@@ -28,7 +28,7 @@ const SYS_RULES = [
   ["heart", /(card|heart|arter|vein|valve|ventricle|vascular|atheroscler|ischem|angina|arrhythm|tachycard|bradycard|embol|aneurysm|hypertens|hypotens|thromb|blood pressure|stethoscope|pericard|systole|diastole)/i],
   ["lungs", /(pneum|pulmon|bronch|asthma|respir|dyspn|apnea|hypox|sputum|pleur|alveol|trachea|larynx|thorax|tubercul|cough|wheez|oxygen|ventilat|airway|flu|spirometr)/i],
   ["liver", /(hepat|liver|jaundic|cirrhos|bile|biliary|gallbladder|chole|steatos|bilirubin|transamin|splenomegal|glycogen|lobule)/i],
-  ["stomach", /(gastr|intestin|colon|bowel|duoden|esophag|ulcer|appendic|diarrh|constipat|nause|endoscop|rectum|digest|diverticul)/i],
+  ["stomach", /(gastr|intestin|colon|bowel|duoden|esophag|ulcer|appendic|diarrh|constipat|nause|endoscop|rectum|digest|diverticul|dyspep|hematem|melena|ileus|volvul|proctit|sigmoid)/i],
   ["kidney", /(nephr|renal|kidney|dialysis|hematur|proteinur|cystit|urethra|bladder|urine|urinary|urolog|diuretic|glomerul|creatinin|oligur|uremi)/i],
   ["brain", /(neur|brain|mening|encephal|seizure|epilep|stroke|migrain|paralys|dementia|concussion|nerve|synapse|cortex|delirium|hippocamp|thalam|dopamine|serotonin|intracranial|cerebell)/i],
   ["bone", /(oste|arthr|bone|fractur|ligament|tendon|joint|muscl|myalg|fibromyal|scolios|skelet|femur|tibia|fibula|pelvis|spine|skull|clavicle|scapula|humerus|rheumat)/i],
