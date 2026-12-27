@@ -1,0 +1,43 @@
+/* أجهزة الجسم: رسومات SVG بسيطة مرسومة للتطبيق */
+const SYS_SVG = {
+  heart: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 54S10 40 10 25a11 11 0 0 1 22-4 11 11 0 0 1 22 4c0 15-22 29-22 29z" fill="#e05a5a" stroke="#b23b3b" stroke-width="2"/><path d="M22 24c3 0 5 2 6 5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>',
+  lungs: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 10v26" stroke="#2f7f8f" stroke-width="3" stroke-linecap="round"/><path d="M28 20c-6 0-12 6-12 16s4 16 10 16 6-8 6-16-2-16-4-16z" fill="#8fc9d4" stroke="#2f7f8f" stroke-width="2"/><path d="M36 20c6 0 12 6 12 16s-4 16-10 16-6-8-6-16 2-16 4-16z" fill="#8fc9d4" stroke="#2f7f8f" stroke-width="2"/></svg>',
+  stomach: '<svg viewBox="0 0 64 64" fill="none"><path d="M26 10v8c0 6-12 8-12 20 0 9 7 16 16 16s16-6 16-15c0-8-6-11-6-17" fill="#f0b27a" stroke="#b9772f" stroke-width="2"/><path d="M26 10h10" stroke="#b9772f" stroke-width="3" stroke-linecap="round"/></svg>',
+  liver: '<svg viewBox="0 0 64 64" fill="none"><path d="M10 26c8-8 26-10 40-4 4 2 4 8 0 12-8 8-24 12-34 8-6-2-8-10-6-16z" fill="#a9603f" stroke="#7a3f27" stroke-width="2"/><path d="M32 24v18" stroke="#7a3f27" stroke-width="2" opacity=".6"/></svg>',
+  kidney: '<svg viewBox="0 0 64 64" fill="none"><path d="M24 12c9 0 14 8 14 20s-5 20-14 20c-7 0-11-6-11-13 0-4 2-7 2-7s-2-3-2-7c0-7 4-13 11-13z" fill="#c98b9a" stroke="#8e4b5c" stroke-width="2"/><path d="M38 32h10" stroke="#8e4b5c" stroke-width="3" stroke-linecap="round"/></svg>',
+  brain: '<svg viewBox="0 0 64 64" fill="none"><path d="M22 14c-6 0-10 5-10 10 0 3 1 5 3 7-2 2-3 5-3 8 0 6 5 11 11 11h18c6 0 11-5 11-11 0-3-1-6-3-8 2-2 3-4 3-7 0-5-4-10-10-10-3 0-5 1-7 3-2-2-4-3-7-3z" fill="#e3b6c4" stroke="#9b6479" stroke-width="2"/><path d="M32 18v30M24 26h8M34 34h8" stroke="#9b6479" stroke-width="1.6" opacity=".8"/></svg>',
+  bone: '<svg viewBox="0 0 64 64" fill="none"><path d="M22 18a6 6 0 1 0-6 6l24 24a6 6 0 1 0 6 6 6 6 0 1 0-6-6L16 24a6 6 0 0 0 6-6z" fill="#f2ead8" stroke="#a9946f" stroke-width="2"/></svg>',
+  skin: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="24" rx="10" fill="#f5c9a8" stroke="#c98f6a" stroke-width="2"/><path d="M18 32h28" stroke="#c98f6a" stroke-width="1.5" opacity=".6"/><circle cx="26" cy="28" r="2" fill="#c98f6a" opacity=".6"/><circle cx="38" cy="36" r="2" fill="#c98f6a" opacity=".6"/></svg>',
+  gland: '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="20" r="9" fill="#b9a6e0" stroke="#7a63b8" stroke-width="2"/><circle cx="20" cy="42" r="7" fill="#cfc2ea" stroke="#7a63b8" stroke-width="2"/><circle cx="44" cy="42" r="7" fill="#cfc2ea" stroke="#7a63b8" stroke-width="2"/><path d="M32 29v6M26 34l-4 4M38 34l4 4" stroke="#7a63b8" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+const SYS_INFO = [
+  { k: "heart", ar: "القلب والدورة الدموية" },
+  { k: "lungs", ar: "الجهاز التنفسي" },
+  { k: "stomach", ar: "الجهاز الهضمي" },
+  { k: "liver", ar: "الكبد" },
+  { k: "kidney", ar: "الكلى والمسالك" },
+  { k: "brain", ar: "المخ والأعصاب" },
+  { k: "bone", ar: "العظام والمفاصل" },
+  { k: "skin", ar: "الجلد" },
+  { k: "gland", ar: "الغدد والهرمونات" }
+];
+
+/* تحديد جهاز الكلمة من معناها ومجموعتها */
+const SYS_RULES = [
+  ["heart", /(card|heart|arter|vein|valve|ventricle|vascular|atheroscler|ischem|angina|arrhythm|tachycard|bradycard|embol|aneurysm|hypertens|hypotens|thromb|blood pressure|stethoscope)/i],
+  ["lungs", /(pneum|pulmon|bronch|asthma|respir|dyspn|apnea|hypox|sputum|pleur|alveol|trachea|larynx|thorax|tubercul|cough|wheez|oxygen|ventilat|airway|flu)/i],
+  ["stomach", /(gastr|intestin|colon|bowel|duoden|esophag|ulcer|hepat|cirrhos|appendic|cholecyst|pancrea|diarrh|constipat|nause|jaundic|endoscop|rectum|digest)/i],
+  ["liver", /(hepat|liver|jaundic|cirrhos|bile|gallbladder)/i],
+  ["kidney", /(nephr|renal|kidney|dialysis|hematur|proteinur|cystit|urethra|bladder|urine|urinary|urolog|diuretic)/i],
+  ["brain", /(neur|brain|mening|encephal|seizure|epilep|stroke|migrain|paralys|dementia|concussion|nerve|synapse|cortex|delirium)/i],
+  ["bone", /(oste|arthr|bone|fractur|ligament|tendon|joint|muscl|myalg|fibromyal|scolios|skelet|femur|tibia|fibula|pelvis|spine|skull|clavicle|scapula|humerus|rheumat)/i],
+  ["skin", /(dermat|skin|eczem|psorias|wound|lesion|abscess|cyst|rash|burn)/i],
+  ["gland", /(thyroid|insulin|hormone|diabet|glycem|obes|endocrin|adrenal|pituitary|gland|metabol)/i]
+];
+
+function systemOf(w) {
+  const t = w.en + " " + (w.ar || "");
+  for (const [k, re] of SYS_RULES) if (re.test(t)) return k;
+  return null;
+}

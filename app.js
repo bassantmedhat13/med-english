@@ -125,7 +125,7 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "progress", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "progress", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
@@ -334,7 +334,7 @@ function syllHTML(w) {
 
 let wordMode = "list";
 function renderWords() {
-  const list = WORDS.filter(w => wordFilter === "all" || subjOf(w) === wordFilter);
+  const list = WORDS.filter(w => (wordFilter === "all" || subjOf(w) === wordFilter) && (!sysFilter || systemOf(w) === sysFilter));
   $("#wordsCount").textContent = `${arNum(list.length)} كلمة`;
   $("#flashWrap").classList.toggle("hidden", wordMode !== "flash");
   $("#addWrap").classList.toggle("hidden", wordMode !== "mine");
@@ -768,6 +768,29 @@ function renderParts() {
 }
 
 
+
+/* ============ أجهزة الجسم ============ */
+let sysFilter = null;
+function renderSystems() {
+  if (typeof SYS_INFO === "undefined") return;
+  $("#systemsGrid").innerHTML = SYS_INFO.map(s => {
+    const n = WORDS.filter(w => systemOf(w) === s.k).length;
+    return `<button class="syscard ${sysFilter === s.k ? "active" : ""}" data-sys="${s.k}">
+      <span class="sysimg">${SYS_SVG[s.k]}</span>
+      <span class="systitle">${s.ar}</span>
+      <span class="syscount">${arNum(n)} كلمة</span>
+    </button>`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-sys]");
+  if (!c) return;
+  const k = c.dataset.sys;
+  sysFilter = (sysFilter === k) ? null : k;
+  renderSystems();
+  if (sysFilter) { wordFilter = "all"; renderChips(); showView("words"); renderWords(); }
+});
+
 /* ============ الحروف الساكتة ============ */
 function renderSilent() {
   if (typeof SILENT === "undefined") return;
@@ -912,6 +935,7 @@ document.addEventListener("click", e => {
 /* ============ تشغيل ============ */
 renderPath();
 renderSilent();
+renderSystems();
 renderParts();
 renderChart();
 loadMine();
