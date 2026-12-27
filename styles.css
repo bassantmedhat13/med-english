@@ -407,3 +407,14 @@ h1,h2,h3{letter-spacing:-.2px}
 .pgo{background:#fff !important;color:#0a4f44 !important}
 [data-theme="dark"] .pgo{background:#f2f7f5 !important;color:#0a4f44 !important}
 .herobtn{color:#fff}
+
+/* المصايد */
+.trapgroup{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.trapTitle{font-size:16px;margin:0 0 4px;color:var(--ink)}
+.trapNote{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.traprow{border-top:1px dashed var(--line);padding:9px 0}
+.traprow:first-of-type{border-top:0}
+.traphead{display:flex;align-items:center;gap:8px}
+.trapword{font-size:17px;font-weight:700;color:var(--ink);flex:1;direction:ltr;text-align:left}
+.trapmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.trapAr{font-size:12.5px;color:var(--muted)}
