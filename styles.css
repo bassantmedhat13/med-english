@@ -277,3 +277,25 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .dlgtext{font-size:15px;line-height:1.6;color:#243b36}
 .dlgtext b{color:#0e6b5c}
 .dlgline.p .dlgtext{color:#4a4038}
+
+/* الكلمات الصعبة */
+.frontcard{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;background:linear-gradient(135deg,#0e6b5c,#128a72);color:#fff;border:0;border-radius:18px;padding:14px 16px;margin:0 0 12px;cursor:pointer;box-shadow:0 6px 16px rgba(14,107,92,.22)}
+.frontcard-t{font-size:18px;font-weight:700}
+.frontcard-s{font-size:12.5px;opacity:.9}
+.hardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.hardtop .count{font-size:12.5px;color:#7b6a58}
+.hardtop button{margin:0;padding:10px 14px;font-size:13px}
+.hardcard{background:#fff;border:1px solid #ece1cf;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.hhead{display:flex;align-items:center;gap:8px}
+.hrank{background:#0e6b5c;color:#fff;border-radius:8px;font-size:12px;padding:2px 7px}
+.hword{font-size:20px;font-weight:700;color:#1d3b34;flex:1}
+.hplay{background:#0e6b5c;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:14px}
+.hmeaning{font-size:13px;color:#6f6152;margin-top:2px}
+.hchunks{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:10px 0}
+.hchunk{background:#eef5f2;border:1px solid #d7e7e1;border-radius:10px;padding:7px 10px;font-size:15px;color:#1d3b34}
+.hchunk.hot{background:#fdf0e6;border-color:#f0c9a8;color:#8a4a1c;font-weight:700}
+.hplus{color:#b9a99a;font-size:13px}
+.hsteps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.hstep{flex:1;min-width:110px;background:#fff;border:1px solid #d7e7e1;border-radius:11px;padding:9px 6px;font-size:12.5px;color:#0e6b5c}
+.hwhy{font-size:12.5px;color:#6f6152;background:#fbf7ef;border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.6}
+.repeatcard{text-align:center}
