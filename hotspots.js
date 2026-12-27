@@ -53,9 +53,9 @@ const HOTSPOTS = {
     { k: "sweat gland", x: 30, y: 42, en: "sweat gland", ipa: "/swet ɡlænd/", syl: ["sweat","gland"], st: 0, ar: "غدة عرقية" }
   ],
   gland: [
-    { k: "thyroid", x: 32, y: 20, en: "thyroid", ipa: "/ˈθaɪrɔɪd/", syl: ["thy","roid"], st: 0, ar: "الغدة الدرقية" },
-    { k: "adrenal gland", x: 20, y: 42, en: "adrenal gland", ipa: "/əˈdriːnəl ɡlænd/", syl: ["a","dre","nal","gland"], st: 1, ar: "الغدة الكظرية" },
-    { k: "pancreas", x: 44, y: 42, en: "pancreas", ipa: "/ˈpæŋkriəs/", syl: ["pan","cre","as"], st: 0, ar: "البنكرياس" },
-    { k: "pituitary", x: 32, y: 32, en: "pituitary", ipa: "/pɪˈtuːɪteri/", syl: ["pi","tu","i","tar","y"], st: 1, ar: "الغدة النخامية" }
+    { k: "thyroid", x: 32, y: 25, en: "thyroid", ipa: "/ˈθaɪrɔɪd/", syl: ["thy","roid"], st: 0, ar: "الغدة الدرقية" },
+    { k: "adrenal gland", x: 21, y: 47, en: "adrenal gland", ipa: "/əˈdriːnəl ɡlænd/", syl: ["a","dre","nal","gland"], st: 1, ar: "الغدة الكظرية" },
+    { k: "pancreas", x: 37, y: 44, en: "pancreas", ipa: "/ˈpæŋkriəs/", syl: ["pan","cre","as"], st: 0, ar: "البنكرياس" },
+    { k: "pituitary", x: 32, y: 14, en: "pituitary", ipa: "/pɪˈtuːɪteri/", syl: ["pi","tu","i","tar","y"], st: 1, ar: "الغدة النخامية" }
   ]
 };

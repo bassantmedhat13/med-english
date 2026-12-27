@@ -212,7 +212,7 @@ function renderPath() {
         <span class="stepword en">${p.say}</span>
         <button class="chipbtn" data-say="${p.say}" data-rate="0.85">🔈 اسمع</button>
       </div>
-      <span class="lbl">إزاي بيتعمل في بقك</span>
+      <div class="mouthwrap">${mouthSVG(p.s)}</div><p class="mouthcap">${mouthCaption(p.s)}</p><span class="lbl">إزاي بيتعمل في بقك</span>
       <p>${p.how}</p>
       <p class="muted">${p.ar}</p>
       <div class="note">${p.fix}</div>
@@ -288,7 +288,7 @@ function renderChart() {
             <span class="phplay">▶</span>
           </summary>
           <div class="phbody">
-            <span class="lbl">إزاي بيتعمل في بقك</span>
+            <div class="mouthwrap">${mouthSVG(p.s)}</div><p class="mouthcap">${mouthCaption(p.s)}</p><span class="lbl">إزاي بيتعمل في بقك</span>
             <p>${p.how}</p>
             <span class="lbl">${p.ar}</span>
             <span class="lbl" style="margin-top:8px">الغلطة اللي بنعملها</span>

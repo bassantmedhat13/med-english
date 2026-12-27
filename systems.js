@@ -8,7 +8,7 @@ kidney: '<svg viewBox="0 0 64 64" fill="none"><g transform="translate(1,3) scale
   brain: '<svg viewBox="0 0 64 64" fill="none"><path d="M22 14c-6 0-10 5-10 10 0 3 1 5 3 7-2 2-3 5-3 8 0 6 5 11 11 11h18c6 0 11-5 11-11 0-3-1-6-3-8 2-2 3-4 3-7 0-5-4-10-10-10-3 0-5 1-7 3-2-2-4-3-7-3z" fill="#e3b6c4" stroke="#9b6479" stroke-width="2"/><path d="M32 18v30M24 26h8M34 34h8" stroke="#9b6479" stroke-width="1.6" opacity=".8"/></svg>',
   bone: '<svg viewBox="0 0 64 64" fill="none"><path d="M22 18a6 6 0 1 0-6 6l24 24a6 6 0 1 0 6 6 6 6 0 1 0-6-6L16 24a6 6 0 0 0 6-6z" fill="#f2ead8" stroke="#a9946f" stroke-width="2"/></svg>',
   skin: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="24" rx="10" fill="#f5c9a8" stroke="#c98f6a" stroke-width="2"/><path d="M18 32h28" stroke="#c98f6a" stroke-width="1.5" opacity=".6"/><circle cx="26" cy="28" r="2" fill="#c98f6a" opacity=".6"/><circle cx="38" cy="36" r="2" fill="#c98f6a" opacity=".6"/></svg>',
-  gland: '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="20" r="9" fill="#b9a6e0" stroke="#7a63b8" stroke-width="2"/><circle cx="20" cy="42" r="7" fill="#cfc2ea" stroke="#7a63b8" stroke-width="2"/><circle cx="44" cy="42" r="7" fill="#cfc2ea" stroke="#7a63b8" stroke-width="2"/><path d="M32 29v6M26 34l-4 4M38 34l4 4" stroke="#7a63b8" stroke-width="2" stroke-linecap="round"/></svg>'
+  gland: '<svg viewBox="0 0 64 80" fill="none"><ellipse cx="32" cy="10" rx="8.6" ry="9.6" fill="#f6ece0" stroke="#8e6a4b" stroke-width="1.6"/><rect x="27.6" y="18" width="8.8" height="7" fill="#f6ece0" stroke="#8e6a4b" stroke-width="1.4"/><path d="M21 24h22q5 0 5 5v32q0 5-5 5H21q-5 0-5-5V29q0-5 5-5z" fill="#fbf4ea" stroke="#8e6a4b" stroke-width="1.6"/><path d="M28.2 24.6c0-2 1.7-3.4 3.8-3.4s3.8 1.4 3.8 3.4-1.7 3.8-3.8 3.8-3.8-1.8-3.8-3.8z" fill="#8a6ad1" stroke="#5b3fa0" stroke-width="1"/><path d="M30 43.6c4-2.4 9.4-2.2 12.6.4-2.2 4.2-8.4 5.4-12.6 3.2z" fill="#e0a33b" stroke="#a9741f" stroke-width="1"/><path d="M23.4 50.6c3.2 0 4.8 2.6 4.8 6.2s-1.6 6.2-4.8 6.2c-2.4 0-3.8-2-3.8-4.4 0-1.3.6-2.1.6-2.1s-.6-.8-.6-2.1c0-2.4 1.4-3.8 3.8-3.8z" fill="#e7bcc5" stroke="#8e4b5c" stroke-width="1.2"/><path d="M40.6 50.6c-3.2 0-4.8 2.6-4.8 6.2s1.6 6.2 4.8 6.2c2.4 0 3.8-2 3.8-4.4 0-1.3-.6-2.1-.6-2.1s.6-.8.6-2.1c0-2.4-1.4-3.8-3.8-3.8z" fill="#e7bcc5" stroke="#8e4b5c" stroke-width="1.2"/><path d="M18.4 46.4l5-1.4 2.2 3.8-5 1.4z" fill="#e0a33b" stroke="#a9741f" stroke-width="1"/><path d="M45.6 46.4l-5-1.4-2.2 3.8 5 1.4z" fill="#e0a33b" stroke="#a9741f" stroke-width="1"/></svg>',
 };
 
 const SYS_INFO = [
@@ -25,15 +25,15 @@ const SYS_INFO = [
 
 /* تحديد جهاز الكلمة من معناها ومجموعتها */
 const SYS_RULES = [
-  ["heart", /(card|heart|arter|vein|valve|ventricle|vascular|atheroscler|ischem|angina|arrhythm|tachycard|bradycard|embol|aneurysm|hypertens|hypotens|thromb|blood pressure|stethoscope)/i],
-  ["lungs", /(pneum|pulmon|bronch|asthma|respir|dyspn|apnea|hypox|sputum|pleur|alveol|trachea|larynx|thorax|tubercul|cough|wheez|oxygen|ventilat|airway|flu)/i],
-  ["stomach", /(gastr|intestin|colon|bowel|duoden|esophag|ulcer|hepat|cirrhos|appendic|cholecyst|pancrea|diarrh|constipat|nause|jaundic|endoscop|rectum|digest)/i],
-  ["liver", /(hepat|liver|jaundic|cirrhos|bile|gallbladder)/i],
-  ["kidney", /(nephr|renal|kidney|dialysis|hematur|proteinur|cystit|urethra|bladder|urine|urinary|urolog|diuretic)/i],
-  ["brain", /(neur|brain|mening|encephal|seizure|epilep|stroke|migrain|paralys|dementia|concussion|nerve|synapse|cortex|delirium)/i],
+  ["heart", /(card|heart|arter|vein|valve|ventricle|vascular|atheroscler|ischem|angina|arrhythm|tachycard|bradycard|embol|aneurysm|hypertens|hypotens|thromb|blood pressure|stethoscope|pericard|systole|diastole)/i],
+  ["lungs", /(pneum|pulmon|bronch|asthma|respir|dyspn|apnea|hypox|sputum|pleur|alveol|trachea|larynx|thorax|tubercul|cough|wheez|oxygen|ventilat|airway|flu|spirometr)/i],
+  ["liver", /(hepat|liver|jaundic|cirrhos|bile|biliary|gallbladder|chole|steatos|bilirubin|transamin|splenomegal|glycogen|lobule)/i],
+  ["stomach", /(gastr|intestin|colon|bowel|duoden|esophag|ulcer|appendic|diarrh|constipat|nause|endoscop|rectum|digest|diverticul)/i],
+  ["kidney", /(nephr|renal|kidney|dialysis|hematur|proteinur|cystit|urethra|bladder|urine|urinary|urolog|diuretic|glomerul|creatinin|oligur|uremi)/i],
+  ["brain", /(neur|brain|mening|encephal|seizure|epilep|stroke|migrain|paralys|dementia|concussion|nerve|synapse|cortex|delirium|hippocamp|thalam|dopamine|serotonin|intracranial|cerebell)/i],
   ["bone", /(oste|arthr|bone|fractur|ligament|tendon|joint|muscl|myalg|fibromyal|scolios|skelet|femur|tibia|fibula|pelvis|spine|skull|clavicle|scapula|humerus|rheumat)/i],
-  ["skin", /(dermat|skin|eczem|psorias|wound|lesion|abscess|cyst|rash|burn)/i],
-  ["gland", /(thyroid|insulin|hormone|diabet|glycem|obes|endocrin|adrenal|pituitary|gland|metabol)/i]
+  ["skin", /(dermat|skin|eczem|psorias|wound|lesion|abscess|cyst|rash|burn|erythem|urticar|melanoma|cellulit|debridement)/i],
+  ["gland", /(thyroid|thyrox|goiter|insulin|hormone|diabet|glycem|obes|endocrin|adrenal|pituitary|gland|metabol|pancrea|aldosteron|progesteron|prolactin|oxytocin|melatonin|glucagon|parathyroid|cortisol|estrogen|testosteron)/i]
 ];
 
 function systemOf(w) {
