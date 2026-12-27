@@ -127,7 +127,6 @@ async function recordClip(seconds) {
 /* ============ التبويبات ============ */
 const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "progress", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
-loadMine();
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
   if (name !== "search") lastView = name;
@@ -915,6 +914,7 @@ renderPath();
 renderSilent();
 renderParts();
 renderChart();
+loadMine();
 renderModeChips();
 renderChips();
 renderWords();
