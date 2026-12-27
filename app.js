@@ -1183,7 +1183,8 @@ function finishPlacement() {
   const steps = pathSteps();
   const total = place.items.length || 1;
   const ratio = place.score / total;
-  place.start = Math.max(0, Math.min(steps.length - 1, Math.round(ratio * 34)));
+  place.start = ratio >= 0.85 ? 28 : ratio >= 0.6 ? 18 : ratio >= 0.4 ? 10 : 0;
+  place.start = Math.max(0, Math.min(steps.length - 1, place.start));
   $("#placeQuiz").classList.add("hidden");
   $("#placeResult").classList.remove("hidden");
   $("#placeScore").textContent = `${arNum(place.score)} من ${arNum(total)}`;
@@ -1191,9 +1192,9 @@ function finishPlacement() {
   const where = `خطوة ${arNum(place.start + 1)} — <span class="en">${step.s}</span>`;
   $("#placeMsg").innerHTML = ratio >= 0.85
     ? `مستواك عالي. ابدئي من ${where}، وكمّلي بالترتيب.`
-    : ratio >= 0.5
+    : ratio >= 0.4
       ? `مستوى متوسط. ابدئي من ${where}، واللي قبله هتلاقيه سهل.`
-      : `نبدأ من الأول أحسن: ${where}.`;
+      : `نبدأ من الأول: ${where} — وكمّلي بالترتيب.`;
 }
 
 function startPlacement() {
