@@ -485,6 +485,20 @@ function buildExamItems() {
   return items;
 }
 
+function buildFullItems() {
+  const pool = WORDS.filter(w => w.syl.length >= 2);
+  const items = [];
+  for (let i = 0; i < 25; i++) {
+    if (Math.random() < 0.35 && typeof PAIRS !== "undefined") {
+      const p = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+      items.push({ kind: "pair", pair: p, target: Math.random() < 0.5 ? "a" : "b" });
+    } else {
+      items.push({ kind: "stress", w: pool[Math.floor(Math.random() * pool.length)] });
+    }
+  }
+  return items;
+}
+
 function buildItems(mode, pool) {
   if (mode === "pair") {
     return sample(PAIRS, 10).map(p => ({ pair: p, target: Math.random() < 0.5 ? "a" : "b" }));
@@ -498,13 +512,13 @@ function buildItems(mode, pool) {
 
 function startDrill(mode, pool) {
   drill.mode = mode;
-  drill.items = mode === "exam" ? buildExamItems() : buildItems(mode, pool);
+  drill.items = mode === "exam" ? buildExamItems() : mode === "full" ? buildFullItems() : buildItems(mode, pool);
   drill.i = 0; drill.score = 0; drill.wrong = []; drill.locked = false;
   $("#drillHome").classList.add("hidden");
   $("#result").classList.add("hidden");
   $("#quiz").classList.remove("hidden");
   $("#reviewWrap").classList.add("hidden");
-  if (mode === "exam") startTimer(90); else stopTimer();
+  if (mode === "exam") startTimer(90); else if (mode === "full") startTimer(300); else stopTimer();
   renderQuestion();
 }
 
@@ -635,7 +649,7 @@ function renderQuestion() {
   $("#nextBtn").classList.add("hidden");
   updateScorebar();
 
-  if (drill.mode === "exam") {
+  if (drill.mode === "exam" || drill.mode === "full") {
     const it = drill.items[drill.i];
     if (it.kind === "pair") return renderPairQ(it);
     return renderStressQ(it.w);
@@ -1112,3 +1126,96 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+
+/* ============ اختبار تحديد المستوى ============ */
+const place = { i: 0, score: 0, items: [], start: 0 };
+
+function buildPlaceItems() {
+  const cands = WORDS.filter(w => w.ipa && w.syl.length >= 2);
+  const out = [], used = new Set();
+  let guard = 0;
+  while (out.length < 15 && guard++ < 800) {
+    const w = cands[Math.floor(Math.random() * cands.length)];
+    if (!w || used.has(w.en)) continue;
+    const correct = PHONEMES.filter(p => ipaHasSound(w.ipa, p.s));
+    if (!correct.length) continue;
+    const c = correct[Math.floor(Math.random() * correct.length)];
+    const wrongs = PHONEMES.filter(p => !ipaHasSound(w.ipa, p.s));
+    if (wrongs.length < 3) continue;
+    used.add(w.en);
+    out.push({ w: w, c: c, opts: shuffle([c].concat(sample(wrongs, 3))) });
+  }
+  return out;
+}
+
+function renderPlaceQ() {
+  const it = place.items[place.i];
+  if (!it) return finishPlacement();
+  $("#pProgress").textContent = `سؤال ${arNum(place.i + 1)} من ${arNum(place.items.length)}`;
+  $("#pScore").textContent = `صح: ${arNum(place.score)}`;
+  $("#pFb").classList.add("hidden");
+  $("#pNext").classList.add("hidden");
+  $("#pBody").innerHTML = `<p class="qprompt">أنهي صوت موجود في الكلمة دي؟</p>
+    <div class="word en" style="font-size:26px;text-align:center">${it.w.en}</div>
+    <div class="meaning" style="text-align:center">${it.w.ar}</div>
+    <div class="optgrid">${it.opts.map((o, k) => `<button class="sylbtn en" data-opt="${k}">${o.s}</button>`).join("")}</div>`;
+  $$("#pBody [data-opt]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.done) return;
+    const ok = it.opts[+b.dataset.opt].s === it.c.s;
+    $$("#pBody [data-opt]").forEach(x => {
+      x.dataset.done = "1";
+      if (it.opts[+x.dataset.opt].s === it.c.s) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    if (ok) place.score++;
+    const fb = $("#pFb");
+    fb.className = "fb " + (ok ? "ok" : "bad");
+    fb.innerHTML = ok ? "✅ صح" : `❌ الصح <b class="en">${it.c.s}</b> — ${it.w.ipa}`;
+    fb.classList.remove("hidden");
+    $("#pScore").textContent = `صح: ${arNum(place.score)}`;
+    $("#pNext").classList.remove("hidden");
+    speak(it.w.en, 0.85);
+  }));
+}
+
+function finishPlacement() {
+  const steps = pathSteps();
+  const total = place.items.length || 1;
+  const ratio = place.score / total;
+  place.start = Math.max(0, Math.min(steps.length - 1, Math.round(ratio * 34)));
+  $("#placeQuiz").classList.add("hidden");
+  $("#placeResult").classList.remove("hidden");
+  $("#placeScore").textContent = `${arNum(place.score)} من ${arNum(total)}`;
+  const step = steps[place.start];
+  const where = `خطوة ${arNum(place.start + 1)} — <span class="en">${step.s}</span>`;
+  $("#placeMsg").innerHTML = ratio >= 0.85
+    ? `مستواك عالي. ابدئي من ${where}، وكمّلي بالترتيب.`
+    : ratio >= 0.5
+      ? `مستوى متوسط. ابدئي من ${where}، واللي قبله هتلاقيه سهل.`
+      : `نبدأ من الأول أحسن: ${where}.`;
+}
+
+function startPlacement() {
+  place.i = 0; place.score = 0; place.items = buildPlaceItems();
+  $("#placeResult").classList.add("hidden");
+  $("#placeQuiz").classList.remove("hidden");
+  showView("place");
+  window.scrollTo(0, 0);
+  renderPlaceQ();
+}
+
+$("#pNext").addEventListener("click", () => {
+  place.i++;
+  if (place.i >= place.items.length) return finishPlacement();
+  renderPlaceQ();
+});
+$("#placeStart").addEventListener("click", startPlacement);
+$("#placeAgain").addEventListener("click", startPlacement);
+$("#placeGo").addEventListener("click", () => {
+  pathState.i = place.start;
+  try { localStorage.setItem("natoq.path", String(pathState.i)); } catch (e) {}
+  renderPath();
+  showView("path");
+  window.scrollTo(0, 0);
+});
