@@ -125,7 +125,8 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["sounds", "words", "phrases", "drill", "videos", "search"];
+const VIEWS = ["home", "sounds", "words", "phrases", "drill", "videos", "lookup", "search"];
+if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 function showView(name) {
   if (name !== "search") lastView = name;
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
@@ -184,7 +185,7 @@ document.addEventListener("click", e => {
 /* ============ الكلمات ============ */
 let wordFilter = "all";
 function renderChips() {
-  const groups = [["all", "الكل"], ...Object.entries(SYS_LABELS)];
+  const groups = [["all", "الكل"], ...Object.entries(SUBJ_LABELS)];
   $("#groupChips").innerHTML = groups.map(([k, label]) =>
     `<button class="chip ${k === wordFilter ? "active" : ""}" data-g="${k}">${label}</button>`).join("");
   $$("#groupChips .chip").forEach(c => c.addEventListener("click", () => {
@@ -197,7 +198,7 @@ function syllHTML(w) {
 }
 
 function renderWords() {
-  const list = WORDS.filter(w => wordFilter === "all" || (w.sys || "general") === wordFilter);
+  const list = WORDS.filter(w => wordFilter === "all" || subjOf(w) === wordFilter);
   $("#wordsCount").textContent = `${arNum(list.length)} كلمة`;
   $("#wordsList").innerHTML = list.map(w => `
     <article class="wcard" data-word="${w.en}">
@@ -319,6 +320,22 @@ const drill = { mode: null, items: [], i: 0, score: 0, wrong: [], locked: false 
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 function sample(arr, n) { return shuffle(arr).slice(0, n); }
 
+function buildExamItems() {
+  const med = WORDS.filter(w => w.subj !== "everyday" && w.syl.length >= 3);
+  const eve = (typeof EVERYDAY !== "undefined" ? EVERYDAY : []).filter(w => w.syl.length >= 2);
+  const items = [];
+  for (let i = 0; i < 12; i++) {
+    if (Math.random() < 0.45) {
+      const p = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+      items.push({ kind: "pair", pair: p, target: Math.random() < 0.5 ? "a" : "b" });
+    } else {
+      const src = (Math.random() < 0.5 ? med : eve);
+      items.push({ kind: "stress", w: src[Math.floor(Math.random() * src.length)] });
+    }
+  }
+  return items;
+}
+
 function buildItems(mode, pool) {
   if (mode === "pair") {
     return sample(PAIRS, 10).map(p => ({ pair: p, target: Math.random() < 0.5 ? "a" : "b" }));
@@ -332,12 +349,33 @@ function buildItems(mode, pool) {
 
 function startDrill(mode, pool) {
   drill.mode = mode;
-  drill.items = buildItems(mode, pool);
+  drill.items = mode === "exam" ? buildExamItems() : buildItems(mode, pool);
   drill.i = 0; drill.score = 0; drill.wrong = []; drill.locked = false;
   $("#drillHome").classList.add("hidden");
   $("#result").classList.add("hidden");
   $("#quiz").classList.remove("hidden");
+  $("#reviewWrap").classList.add("hidden");
+  if (mode === "exam") startTimer(90); else stopTimer();
   renderQuestion();
+}
+
+function startTimer(sec) {
+  stopTimer();
+  drill.timeLeft = sec;
+  const el = $("#qTimer");
+  el.classList.remove("hidden");
+  const tick = () => {
+    el.textContent = "⏱ " + arNum(Math.max(0, drill.timeLeft));
+    if (drill.timeLeft <= 0) { stopTimer(); showResult(); return; }
+    drill.timeLeft--;
+  };
+  tick();
+  drill.timerId = setInterval(tick, 1000);
+}
+function stopTimer() {
+  if (drill.timerId) clearInterval(drill.timerId);
+  drill.timerId = null;
+  $("#qTimer").classList.add("hidden");
 }
 
 function updateScorebar() {
@@ -353,6 +391,7 @@ function nextQuestion() {
 }
 
 function showResult() {
+  stopTimer();
   $("#quiz").classList.add("hidden");
   $("#result").classList.remove("hidden");
   const total = drill.items.length;
@@ -362,6 +401,81 @@ function showResult() {
     : pct >= 60 ? "كويس. أعِد اللي غلطت فيه وهتلاقي فرق."
     : "عادي، ده تمرين. أعِد اللي غلطت فيه ببطء.";
   $("#retryWrongBtn").classList.toggle("hidden", drill.wrong.length === 0);
+
+  const wrap = $("#reviewWrap"), list = $("#reviewList");
+  if (drill.wrong.length) {
+    list.innerHTML = drill.wrong.map(it => {
+      if (it.kind === "pair") {
+        const said = it.pair[it.target];
+        const other = it.pair[it.target === "a" ? "b" : "a"];
+        return `<div class="refrow"><button class="playbtn small" data-say="${said}">▶</button>
+          <div class="reftext"><div class="refen en">${said}</div>
+          <div class="refar">اللي اتقال — والتاني كان <b class="en">${other}</b></div></div></div>`;
+      }
+      const w = it.w || it;
+      return `<div class="refrow"><button class="playbtn small" data-say="${w.en}">▶</button>
+        <div class="reftext"><div class="refen en">${w.en}</div>
+        <div class="refipa">${w.ipa}</div><div class="refar">${w.ar}</div></div></div>`;
+    }).join("");
+    wrap.classList.remove("hidden");
+  } else {
+    wrap.classList.add("hidden");
+  }
+}
+
+function renderPairQ(it) {
+  const body = $("#qBody");
+  body.querySelectorAll(".fb").forEach(x => x.classList.add("hidden"));
+  const said = it.pair[it.target];
+  const other = it.pair[it.target === "a" ? "b" : "a"];
+  const opts = shuffle([said, other]);
+  body.innerHTML = `
+    <button class="bigplay" id="playQ">▶ اسمع تاني</button>
+    <p class="qprompt">أنهي كلمة سمعتها؟</p>
+    <div class="options">${opts.map(o => `<button class="opt en" data-opt="${o}">${o}</button>`).join("")}</div>
+    <div class="fb hidden"></div>`;
+  $("#playQ").addEventListener("click", () => speak(said, 0.85));
+  body.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
+    if (drill.locked) return;
+    drill.locked = true;
+    const ok = b.dataset.opt === said;
+    body.querySelectorAll("[data-opt]").forEach(x => {
+      if (x.dataset.opt === said) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    const f = body.querySelector(".fb");
+    if (ok) { drill.score++; setFb(f, "ok", "✅ صح."); }
+    else { drill.wrong.push(it); setFb(f, "bad", `❌ اللي اتقال كانت <b class="en">${said}</b>. ${FIXES[it.pair.g] || ""}`); }
+    updateScorebar();
+    $("#nextBtn").classList.remove("hidden");
+  }));
+  speak(said, 0.85);
+}
+
+function renderStressQ(w) {
+  const body = $("#qBody");
+  body.innerHTML = `
+    <button class="bigplay" id="playQ">▶ اسمع الكلمة</button>
+    <p class="qprompt">دوس على المقطع اللي وقع عليه الضغط</p>
+    <div class="sylrow">${w.syl.map((s, i) => `<button class="sylbtn en" data-syl="${i}">${s}</button>`).join("")}</div>
+    <div class="meaning" style="text-align:center">${w.ar}</div>
+    <div class="fb hidden"></div>`;
+  $("#playQ").addEventListener("click", () => speak(w.en, 0.85));
+  body.querySelectorAll("[data-syl]").forEach(b => b.addEventListener("click", () => {
+    if (drill.locked) return;
+    drill.locked = true;
+    const ok = +b.dataset.syl === w.st;
+    body.querySelectorAll("[data-syl]").forEach(x => {
+      if (+x.dataset.syl === w.st) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    const f = body.querySelector(".fb");
+    if (ok) { drill.score++; setFb(f, "ok", `✅ صح — الضغط على <b class="en">${w.syl[w.st]}</b>.`); }
+    else { drill.wrong.push({ kind: "stress", w }); setFb(f, "bad", `❌ الضغط على <b class="en">${w.syl[w.st]}</b> في <b class="en">${w.en}</b>.`); }
+    updateScorebar();
+    $("#nextBtn").classList.remove("hidden");
+  }));
+  speak(w.en, 0.85);
 }
 
 function renderQuestion() {
@@ -370,6 +484,12 @@ function renderQuestion() {
   fb.classList.add("hidden");
   $("#nextBtn").classList.add("hidden");
   updateScorebar();
+
+  if (drill.mode === "exam") {
+    const it = drill.items[drill.i];
+    if (it.kind === "pair") return renderPairQ(it);
+    return renderStressQ(it.w);
+  }
 
   if (drill.mode === "repeat") {
     const w = drill.items[drill.i];
@@ -399,61 +519,11 @@ function renderQuestion() {
   }
 
   if (drill.mode === "pair") {
-    const it = drill.items[drill.i];
-    const said = it.pair[it.target];
-    const other = it.pair[it.target === "a" ? "b" : "a"];
-    const opts = shuffle([said, other]);
-    body.innerHTML = `
-      <button class="bigplay" id="playQ">▶ اسمع تاني</button>
-      <p class="qprompt">أنهي كلمة سمعتها؟</p>
-      <div class="options">${opts.map(o => `<button class="opt en" data-opt="${o}">${o}</button>`).join("")}</div>
-      <div class="fb hidden"></div>`;
-    $("#playQ").addEventListener("click", () => speak(said, 0.85));
-    body.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
-      if (drill.locked) return;
-      drill.locked = true;
-      const pick = b.dataset.opt;
-      const ok = pick === said;
-      body.querySelectorAll("[data-opt]").forEach(x => {
-        if (x.dataset.opt === said) x.classList.add("right");
-        else if (x === b) x.classList.add("wrong");
-      });
-      const f = body.querySelector(".fb");
-      if (ok) { drill.score++; setFb(f, "ok", "✅ صح."); }
-      else {
-        drill.wrong.push(it);
-        setFb(f, "bad", `❌ اللي اتقال كانت <b class="en">${said}</b>. ${FIXES[it.pair.g] || ""}`);
-      }
-      updateScorebar();
-      $("#nextBtn").classList.remove("hidden");
-    }));
-    speak(said, 0.85);
+    renderPairQ(drill.items[drill.i]);
   }
 
   if (drill.mode === "stress") {
-    const w = drill.items[drill.i];
-    body.innerHTML = `
-      <button class="bigplay" id="playQ">▶ اسمع الكلمة</button>
-      <p class="qprompt">دوس على المقطع اللي وقع عليه الضغط</p>
-      <div class="sylrow">${w.syl.map((s, i) => `<button class="sylbtn en" data-syl="${i}">${s}</button>`).join("")}</div>
-      <div class="meaning" style="text-align:center">${w.ar}</div>
-      <div class="fb hidden"></div>`;
-    $("#playQ").addEventListener("click", () => speak(w.en, 0.85));
-    body.querySelectorAll("[data-syl]").forEach(b => b.addEventListener("click", () => {
-      if (drill.locked) return;
-      drill.locked = true;
-      const ok = +b.dataset.syl === w.st;
-      body.querySelectorAll("[data-syl]").forEach(x => {
-        if (+x.dataset.syl === w.st) x.classList.add("right");
-        else if (x === b) x.classList.add("wrong");
-      });
-      const f = body.querySelector(".fb");
-      if (ok) { drill.score++; setFb(f, "ok", `✅ صح — <b class="en">${w.en}</b> فيها الضغط على <b class="en">${w.syl[w.st]}</b>.`); }
-      else { drill.wrong.push(w); setFb(f, "bad", `❌ الضغط على <b class="en">${w.syl[w.st]}</b> في <b class="en">${w.en}</b>.`); }
-      updateScorebar();
-      $("#nextBtn").classList.remove("hidden");
-    }));
-    speak(w.en, 0.85);
+    renderStressQ(drill.items[drill.i]);
   }
 }
 
@@ -576,7 +646,62 @@ renderWords();
 renderPhrases();
 renderVideos();
 
-let lastView = "sounds";
+let lastView = "home";
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if (g) showView(g.dataset.goto);
+});
+
+/* ---------- نطق أي كلمة ---------- */
+const LOOKUP_KEY = "natoq.lookup.";
+async function lookupWord(raw) {
+  const w = raw.trim().toLowerCase();
+  const box = $("#lookupResult");
+  if (!w) return;
+  let cached = null;
+  try { cached = localStorage.getItem(LOOKUP_KEY + w); } catch (e) {}
+  if (cached) { box.innerHTML = cached; return; }
+  box.innerHTML = `<p class="count">بدوّر على «${w}»…</p>`;
+  try {
+    const res = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w));
+    if (!res.ok) throw new Error("nf");
+    const data = await res.json();
+    const e0 = Array.isArray(data) ? data[0] : null;
+    if (!e0) throw new Error("nf");
+    const phon = (e0.phonetics || []).find(p => p.text) || {};
+    const aud = (e0.phonetics || []).find(p => p.audio) || {};
+    const ipa = phon.text || e0.phonetic || "";
+    const meaning = (e0.meanings || [])[0] || {};
+    const def = (meaning.definitions || [])[0] || {};
+    let audioUrl = aud.audio || "";
+    if (audioUrl.startsWith("//")) audioUrl = "https:" + audioUrl;
+    const syll = ipa.includes(".") ? ipa.split(".") : null;
+    const html = `
+      <article class="wcard">
+        <div class="wrow">
+          <button class="playbtn" id="lookupPlay">▶</button>
+          <div class="wbody">
+            <div class="wordline"><span class="word en">${e0.word}</span>
+              ${meaning.partOfSpeech ? `<span class="tag">${meaning.partOfSpeech}</span>` : ""}</div>
+            <div class="ipa">${ipa || "—"}</div>
+            ${syll ? `<div class="syl">${syll.map((s, i) => i === 0 && s.includes("ˈ") ? `<b>${s.replace("ˈ","")}</b>` : s).join("·")}</div>` : ""}
+            ${def.definition ? `<div class="meaning">${def.definition}</div>` : ""}
+          </div>
+        </div>
+        <p class="count">المعنى العربي مش متاح من المصدر المجاني ده — لو الكلمة في مكتبة التطبيق هتلاقي معناها هناك.</p>
+      </article>`;
+    box.innerHTML = html;
+    $("#lookupPlay").addEventListener("click", () => {
+      if (audioUrl) { new Audio(audioUrl).play().catch(() => speak(e0.word)); }
+      else speak(e0.word);
+    });
+    try { localStorage.setItem(LOOKUP_KEY + w, html); } catch (e) {}
+  } catch (err) {
+    box.innerHTML = `<div class="fb info">مش لاقي الكلمة «${w}» في القاموس. اتأكد من الحروف، أو جرّب الشكل الأساسي للكلمة (من غير -s أو -ed أو -ing).</div>`;
+  }
+}
+$("#lookupForm").addEventListener("submit", e => { e.preventDefault(); lookupWord($("#lookupInput").value); });
 $("#searchToggle").addEventListener("click", () => {
   const w = $("#searchWrap");
   w.classList.toggle("hidden");

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إنجليزي طبي — نطق وصوتيات</title>
-<meta name="description" content="تطبيق عربي لتمرين نطق المصطلحات الطبية الإنجليزية لطلبة الطب الناطقين بالعربية.">
+<meta name="description" content="تطبيق عربي لتمرين نطق الإنجليزية والمصطلحات الطبية لطلبة الطب الناطقين بالعربية.">
 <meta name="theme-color" content="#0e6b5c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <div class="appbar-row">
     <div>
       <h1>إنجليزي طبي</h1>
-      <p class="sub">تمرين نطق لطلبة الطب · الصوت أمريكي</p>
+      <p class="sub">نطق لطلبة الطب · الصوت أمريكي</p>
     </div>
     <button id="searchToggle" class="searchbtn" aria-label="بحث">🔍</button>
   </div>
@@ -32,9 +32,73 @@
 
 <main>
 
+  <!-- ================= الرئيسية ================= -->
+  <section id="view-home" class="view">
+    <p class="lead">اختار اللي عايز تشتغل عليه. كل شاشة حاجة واحدة بس.</p>
+
+    <button class="homecard lookup" data-goto="lookup">
+      <span class="hc-ico">🔎</span>
+      <span class="hc-body">
+        <span class="hc-title">نطق أي كلمة</span>
+        <span class="hc-sub">اكتب أي كلمة إنجليزية تسمع نطقها وتشوف الـ IPA بتاعها</span>
+      </span>
+    </button>
+
+    <button class="homecard" data-goto="sounds">
+      <span class="hc-ico">🔈</span>
+      <span class="hc-body">
+        <span class="hc-title">الأصوات</span>
+        <span class="hc-sub">كل أصوات الإنجليزي: ٢٤ ساكن و٢٠ مصوّت، وإزاي بيتعمل كل واحد في بقك</span>
+      </span>
+    </button>
+
+    <button class="homecard" data-goto="words">
+      <span class="hc-ico">📚</span>
+      <span class="hc-body">
+        <span class="hc-title">مكتبة الكلمات</span>
+        <span class="hc-sub">مقسّمة بالمواد: أناتومي، فسيولوجي، باثولوجي، فارما، ميكروبيولوجي + إنجليزي يومي</span>
+      </span>
+    </button>
+
+    <button class="homecard" data-goto="drill">
+      <span class="hc-ico">🎯</span>
+      <span class="hc-body">
+        <span class="hc-title">تدريب وامتحان</span>
+        <span class="hc-sub">تمارين نطق + امتحان بالوقت والنتيجة ومراجعة الغلط</span>
+      </span>
+    </button>
+
+    <button class="homecard" data-goto="phrases">
+      <span class="hc-ico">💬</span>
+      <span class="hc-body">
+        <span class="hc-title">عبارات العيادة</span>
+        <span class="hc-sub">جُمل بتتقال للمريض، والضغط متحدد على كل جملة</span>
+      </span>
+    </button>
+
+    <button class="homecard" data-goto="videos">
+      <span class="hc-ico">▶️</span>
+      <span class="hc-body">
+        <span class="hc-title">فيديوهات</span>
+        <span class="hc-sub">شرح عربي للأصوات والضغط ونطق المصطلحات الطبية</span>
+      </span>
+    </button>
+  </section>
+
+  <!-- ================= نطق أي كلمة ================= -->
+  <section id="view-lookup" class="view hidden">
+    <p class="lead">اكتب أو الصق أي كلمة إنجليزية — مش لازم تكون في المكتبة.</p>
+    <form id="lookupForm" class="lookupform" autocomplete="off">
+      <input id="lookupInput" type="search" dir="ltr" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type any word…">
+      <button type="submit" class="primary" style="margin-top:0">دوّر</button>
+    </form>
+    <div id="lookupResult"></div>
+    <p class="count" id="lookupHint">بيانات النطق من قاموس مجاني مفتوح (dictionaryapi.dev). الكلمات اللي بتدوّر عليها بتتخزن على الموبايل، فبترجع فوراً تاني.</p>
+  </section>
+
   <!-- ================= الأصوات ================= -->
-  <section id="view-sounds" class="view">
-    <p class="lead">كل أصوات الإنجليزي: ٢٤ ساكن و٢٠ مصوّت. كل صوت فيه إزاي بيتعمل في بقك، أقرب صوت عربي، الغلطة اللي بنعملها، وكلمات طبية. دوس على أي صوت تفتحه.</p>
+  <section id="view-sounds" class="view hidden">
+    <p class="lead">كل أصوات الإنجليزي: ٢٤ ساكن و٢٠ مصوّت. كل صوت فيه إزاي بيتعمل في بقك، أقرب صوت عربي، الغلطة اللي بنعملها، وكلمات. دوس على أي صوت تفتحه.</p>
     <div id="chartList"></div>
   </section>
 
@@ -55,10 +119,14 @@
   <!-- ================= تدريب ================= -->
   <section id="view-drill" class="view hidden">
     <div id="drillHome">
-      <p class="lead">ثلاث تمارين، كلها على النطق. ١٠ أسئلة في الجولة، وفي الآخر تعيد اللي غلطت فيه.</p>
+      <p class="lead">تمارين على النطق، وكلمات طبية وإنجليزي يومي مع بعض.</p>
+      <button class="mode" data-mode="exam">
+        <span class="mode-title">امتحان بالوقت</span>
+        <span class="mode-sub">١٢ سؤال في ٩٠ ثانية ← نتيجة ← مراجعة كل غلطة</span>
+      </button>
       <button class="mode" data-mode="repeat">
         <span class="mode-title">اسمع وكرر</span>
-        <span class="mode-sub">تسمع كلمة طبية ← تقولها ← التطبيق يقولك اتعرّف عليها ولا لأ</span>
+        <span class="mode-sub">تسمع كلمة ← تقولها ← التطبيق يقولك اتعرّف عليها ولا لأ</span>
       </button>
       <button class="mode" data-mode="pair">
         <span class="mode-title">فرّق بين الصوتين</span>
@@ -76,6 +144,7 @@
     <div id="quiz" class="hidden">
       <div class="quiztop">
         <span id="qProgress">سؤال ١ من ١٠</span>
+        <span id="qTimer" class="hidden">⏱ ٩٠</span>
         <span id="qScore">صح: ٠</span>
       </div>
       <div class="qcard">
@@ -92,6 +161,10 @@
         <button id="retryWrongBtn" class="primary hidden">عيد اللي غلطت فيه</button>
         <button id="restartBtn" class="ghost">جولة جديدة</button>
         <button id="backHomeBtn" class="ghost">غيّر التمرين</button>
+      </div>
+      <div id="reviewWrap" class="hidden">
+        <h3 class="chartgroup">مراجعة الغلط</h3>
+        <div id="reviewList"></div>
       </div>
     </div>
   </section>
@@ -111,16 +184,17 @@
 </main>
 
 <nav class="tabbar">
-  <button class="tab active" data-view="sounds"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8 8 0 0 1 0 12"/></svg></span><span>الأصوات</span></button>
-  <button class="tab" data-view="words"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></span><span>الكلمات</span></button>
-  <button class="tab" data-view="phrases"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></span><span>عبارات</span></button>
+  <button class="tab active" data-view="home"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span>الرئيسية</span></button>
+  <button class="tab" data-view="sounds"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8 8 0 0 1 0 12"/></svg></span><span>الأصوات</span></button>
+  <button class="tab" data-view="words"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span><span>الكلمات</span></button>
   <button class="tab" data-view="drill"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span><span>تدريب</span></button>
-  <button class="tab" data-view="videos"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.4 9.2l4.8 2.8-4.8 2.8z"/></svg></span><span>فيديوهات</span></button>
+  <button class="tab" data-view="lookup"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>أي كلمة</span></button>
 </nav>
 
-<script src="data.js?v=9"></script>
-<script src="phonemes.js?v=9"></script>
-<script src="words-extra.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="phonemes.js?v=10"></script>
+<script src="words-extra.js?v=10"></script>
+<script src="everyday.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

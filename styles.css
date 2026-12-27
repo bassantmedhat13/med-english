@@ -176,3 +176,22 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .phrase{direction:ltr;unicode-bidi:isolate;font-size:18px;line-height:1.5;color:var(--ink)}
 .phrase b{color:var(--amber);font-weight:900;text-decoration:underline;text-underline-offset:3px}
 .phrasenote{font-size:13px;color:var(--muted);margin-top:5px}
+
+/* ---------- home ---------- */
+.homecard{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.homecard:active{background:#f3f6f5}
+.homecard.lookup{background:linear-gradient(160deg,#127a68,#0a4f44);border:0;color:#fff;box-shadow:0 8px 20px rgba(14,107,92,.25)}
+.homecard.lookup .hc-sub{color:rgba(255,255,255,.85)}
+.hc-ico{font-size:24px;width:44px;height:44px;border-radius:14px;background:#eef3f1;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.homecard.lookup .hc-ico{background:rgba(255,255,255,.18)}
+.hc-body{display:flex;flex-direction:column;gap:2px}
+.hc-title{font-size:17px;font-weight:800}
+.hc-sub{font-size:13px;color:var(--muted);line-height:1.45}
+
+/* ---------- lookup ---------- */
+.lookupform{display:flex;gap:8px;margin-bottom:14px}
+.lookupform input{flex:1;border:1px solid var(--line);border-radius:13px;padding:13px 14px;font-size:16px;font-family:inherit;background:#fff}
+.lookupform .primary{width:auto;padding:13px 18px;margin-top:0}
+
+/* ---------- exam timer ---------- */
+#qTimer{font-weight:800;color:var(--amber)}
