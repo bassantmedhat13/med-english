@@ -384,6 +384,7 @@ function renderWords() {
           ${ipaHTML(w)}
           <div class="syl">${syllHTML(w)}</div>
           <div class="meaning">${w.ar}</div>
+          ${exHTML(w)}
         </div>
       </div>
       <div class="actions">
