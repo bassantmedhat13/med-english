@@ -862,7 +862,7 @@ function renderDialogues() {
         return `<div class="dlgline ${l.s}">
           <span class="dlgwho">${who[l.s] || ""}</span>
           <button class="dlgsay" data-say="${plain}" aria-label="اسمع">🔈</button>
-          <span class="dlgtext en">${l.en.replace(/\*([^*]+)\*/g, "<b>$1</b>")}</span>
+          <span class="dlgtext en">${l.en.replace(/\*([^\s*]+)/g, "<b>$1</b>")}</span>
         </div>`;
       }).join("")}
     </article>`).join("");

@@ -1,0 +1,32 @@
+/* دفعة ١٢: كمالة لتوازن الأنظمة */
+const WORDS12 = [
+  { en: "cellulitis", ipa: "/ˌseljuˈlaɪtɪs/", syl: ["cel","lu","li","tis"], st: 2, ar: "التهاب نسيج خلوي", ex: "عدوى بكتيرية في الجلد بتعمل احمرار وسخونة وألم.", subj: "pathology" },
+  { en: "carbuncle", ipa: "/ˈkɑːrbʌŋkəl/", syl: ["car","bun","cle"], st: 0, ar: "دمل كبير", ex: "تجمع صديد عميق في الجلد حوالين بصيلات الشعر.", subj: "pathology" },
+  { en: "follicle", ipa: "/ˈfɑːlɪkəl/", syl: ["fol","li","cle"], st: 0, ar: "جريب", ex: "الجيب الصغير اللي بيطلع منه الشعرة.", subj: "anatomy" },
+  { en: "hepatomegaly", ipa: "/ˌhepətoʊˈmeɡəli/", syl: ["hep","a","to","meg","a","ly"], st: 3, ar: "تضخّم الكبد", ex: "الكبد بيكبر في الفحص، ومن أسبابه الالتهاب الكبدي.", subj: "pathology" },
+  { en: "hepatitis", ipa: "/ˌhepəˈtaɪtɪs/", syl: ["hep","a","ti","tis"], st: 2, ar: "التهاب الكبد", ex: "التهاب في خلايا الكبد، فيروسي أو دوائي.", subj: "pathology" },
+  { en: "cholestasis", ipa: "/ˌkoʊləˈsteɪsɪs/", syl: ["cho","le","sta","sis"], st: 2, ar: "احتباس الصفراء", ex: "الصفراء مش بتتصرف من الكبد فبتتراكم في الدم.", subj: "pathology" },
+  { en: "ascites", ipa: "/əˈsaɪtiːz/", syl: ["as","ci","tes"], st: 1, ar: "استسقاء", ex: "سائل بيتجمع في تجويف البطن، أشهر أسبابه تليف الكبد.", subj: "pathology" },
+  { en: "gastrectomy", ipa: "/ɡæˈstrektəmi/", syl: ["gas","trec","to","my"], st: 1, ar: "استئصال المعدة", ex: "عملية شيل جزء من المعدة أو كلها.", subj: "pharma" },
+  { en: "dysphonia", ipa: "/dɪsˈfoʊniə/", syl: ["dys","pho","nia"], st: 1, ar: "بحة الصوت", ex: "تغيّر في الصوت بسبب مشكلة في الحبال الصوتية.", subj: "pathology" },
+  { en: "dysphasia", ipa: "/dɪsˈfeɪʒə/", syl: ["dys","pha","sia"], st: 1, ar: "صعوبة تنظيم الكلام", ex: "صعوبة في ترتيب الكلام من غير ضعف في العضلات.", subj: "pathology" },
+  { en: "dysphagia", ipa: "/dɪsˈfeɪdʒə/", syl: ["dys","pha","gia"], st: 1, ar: "صعوبة البلع", ex: "الأكل مش بينزل بسهولة من الزور للمعدة.", subj: "pathology" },
+  { en: "pneumonitis", ipa: "/ˌnuːməˈnaɪtɪs/", syl: ["pneu","mo","ni","tis"], st: 2, ar: "التهاب رئوي", ex: "التهاب في نسيج الرئة، مش بالضرورة عدوى.", subj: "pathology" },
+  { en: "hypervolemia", ipa: "/ˌhaɪpərvəˈliːmiə/", syl: ["hy","per","vo","le","mia"], st: 3, ar: "زيادة حجم الدم", ex: "سوائل الجسم زيادة، زي في فشل القلب.", subj: "pathology" },
+  { en: "hypovolemia", ipa: "/ˌhaɪpoʊvəˈliːmiə/", syl: ["hy","po","vo","le","mia"], st: 3, ar: "نقص حجم الدم", ex: "نقص سوائل الجسم، زي بعد نزيف أو قيء كتير.", subj: "pathology" },
+  { en: "normotensive", ipa: "/ˌnɔːrmoʊˈtensɪv/", syl: ["nor","mo","ten","sive"], st: 3, ar: "ضغطه طبيعي", ex: "ضغط الدم في المعدل الطبيعي.", subj: "physiology" },
+  { en: "febrile", ipa: "/ˈfiːbraɪl/", syl: ["feb","rile"], st: 0, ar: "محموم", ex: "المريض عنده حرارة.", subj: "pathology" },
+  { en: "afebrile", ipa: "/eɪˈfiːbraɪl/", syl: ["a","feb","rile"], st: 1, ar: "من غير حرارة", ex: "حرارة المريض طبيعية.", subj: "pathology" },
+  { en: "pallor", ipa: "/ˈpælər/", syl: ["pal","lor"], st: 0, ar: "شحوب", ex: "بهتان لون الجلد، من علامات الأنيميا.", subj: "pathology" },
+  { en: "diaphoresis", ipa: "/ˌdaɪəfəˈriːsɪs/", syl: ["di","a","pho","re","sis"], st: 3, ar: "عرق غزير", ex: "عرق شديد من غير مجهود، من علامات الجلطة.", subj: "pathology" },
+  { en: "malaise", ipa: "/məˈleɪz/", syl: ["ma","laise"], st: 1, ar: "توعّك", ex: "إحساس عام بالتعب والمرض من غير سبب واضح.", subj: "pathology" },
+  { en: "lethargy", ipa: "/ˈleθərdʒi/", syl: ["leth","ar","gy"], st: 0, ar: "خمول", ex: "نعاس وتعب شديد ونقص في النشاط.", subj: "pathology" },
+  { en: "cachexia", ipa: "/kəˈkeksiə/", syl: ["ca","chex","ia"], st: 1, ar: "هزال", ex: "نقص وزن وضعف عضلات شديد في السرطان والأمراض المزمنة.", subj: "pathology" },
+  { en: "anorexia", ipa: "/ˌænəˈreksiə/", syl: ["an","orex","ia"], st: 2, ar: "فقدان الشهية", ex: "مش قادر ياكل، ومن علامات الأمراض المزمنة.", subj: "pathology" },
+  { en: "syncope", ipa: "/ˈsɪŋkəpi/", syl: ["syn","co","pe"], st: 0, ar: "إغماء", ex: "فقدان وعي قصير بسبب نقص الدم للمخ.", subj: "pathology" },
+  { en: "prophylaxis", ipa: "/ˌproʊfɪˈlæksɪs/", syl: ["pro","phy","lax","is"], st: 3, ar: "وقاية", ex: "إجراء أو دوا بيمنع المرض قبل ما يحصل.", subj: "pharma" },
+  { en: "placebo", ipa: "/pləˈsiːboʊ/", syl: ["pla","ce","bo"], st: 1, ar: "دواء وهمي", ex: "حاجة من غير مادة فعالة، بتستخدم في التجارب.", subj: "pharma" },
+  { en: "contraindication", ipa: "/ˌkɑːntrəɪndɪˈkeɪʃən/", syl: ["con","tra","in","di","ca","tion"], st: 5, ar: "ممنوعات الاستخدام", ex: "حالة يبقى فيها الدوا خطر وممنوع.", subj: "pharma" },
+  { en: "comorbidity", ipa: "/ˌkoʊmɔːrˈbɪdəti/", syl: ["co","mor","bid","i","ty"], st: 2, ar: "مرض مصاحب", ex: "مرض تاني موجود مع المرض الأساسي.", subj: "pathology" }
+];
+WORDS.push(...WORDS12.filter(w => !WORDS.some(x => x.en === w.en)));
