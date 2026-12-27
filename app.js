@@ -125,11 +125,13 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "progress", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
+loadMine();
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
   if (name !== "search") lastView = name;
+  if (name === "progress") renderProgress();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
@@ -215,7 +217,8 @@ function renderPath() {
         <div class="wrow">
           <button class="playbtn small" data-say="${w.en}">▶</button>
           <div class="wbody">
-            <div class="wordline"><span class="word en">${w.en}</span></div>
+            <div class="wordline"><span class="word en">${w.en}</span>
+              <button class="star ${isFav(w.en) ? "on" : ""}" data-fav="${w.en}" aria-label="مفضلة">${isFav(w.en) ? "★" : "☆"}</button></div>
             <div class="ipa">${w.ipa}</div>
             <div class="syl">${syllHTML(w)}</div>
             <div class="meaning">${w.ar}</div>
@@ -303,6 +306,20 @@ document.addEventListener("click", e => {
 
 /* ============ الكلمات ============ */
 let wordFilter = "all";
+function renderModeChips() {
+  const modes = [["list", "القائمة"], ["flash", "بطاقات"], ["fav", "المفضلة"], ["mine", "كلماتي"]];
+  $("#modeChips").innerHTML = modes.map(([k, l]) => `<button class="chip ${wordMode === k ? "active" : ""}" data-mode="${k}">${l}</button>`).join("");
+  $$("#modeChips .chip").forEach(c => c.addEventListener("click", () => { wordMode = c.dataset.mode; renderModeChips(); renderWords(); }));
+}
+
+function renderMine() {
+  const mine = myWords();
+  $("#myWordsList").innerHTML = mine.length ? mine.map(w => `
+    <div class="refrow"><button class="playbtn small" data-say="${w.en}">▶</button>
+    <div class="reftext"><div class="refen en">${w.en}</div><div class="refipa">${w.ipa || ""}</div><div class="refar">${w.ar}</div></div></div>`).join("")
+    : `<p class="count">لسه مضفتش كلمات. اكتب كلمة فوق وأنا هحفظها وأدخلها التمارين.</p>`;
+}
+
 function renderChips() {
   const groups = [["all", "الكل"], ...Object.entries(SUBJ_LABELS)];
   $("#groupChips").innerHTML = groups.map(([k, label]) =>
@@ -316,10 +333,17 @@ function syllHTML(w) {
   return w.syl.map((s, i) => i === w.st ? `<b>${s}</b>` : s).join("·");
 }
 
+let wordMode = "list";
 function renderWords() {
   const list = WORDS.filter(w => wordFilter === "all" || subjOf(w) === wordFilter);
   $("#wordsCount").textContent = `${arNum(list.length)} كلمة`;
-  $("#wordsList").innerHTML = list.map(w => `
+  $("#flashWrap").classList.toggle("hidden", wordMode !== "flash");
+  $("#addWrap").classList.toggle("hidden", wordMode !== "mine");
+  $("#wordsList").classList.toggle("hidden", wordMode === "flash" || wordMode === "mine");
+  if (wordMode === "flash") { startFlash(); return; }
+  if (wordMode === "mine") { renderMine(); return; }
+  const shown = wordMode === "fav" ? list.filter(w => isFav(w.en)) : list;
+  $("#wordsList").innerHTML = shown.map(w => `
     <article class="wcard" data-word="${w.en}">
       <div class="wrow">
         <button class="playbtn" data-say="${w.en}" aria-label="اسمع ${w.en}">▶</button>
@@ -520,6 +544,7 @@ function showResult() {
     : pct >= 60 ? "كويس. أعِد اللي غلطت فيه وهتلاقي فرق."
     : "عادي، ده تمرين. أعِد اللي غلطت فيه ببطء.";
   $("#retryWrongBtn").classList.toggle("hidden", drill.wrong.length === 0);
+  recordWrongForReview(drill.wrong);
 
   const wrap = $("#reviewWrap"), list = $("#reviewList");
   if (drill.wrong.length) {
@@ -743,6 +768,116 @@ function renderParts() {
   $("#prefixList").innerHTML = PARTS.filter(x => x.t === "prefix").map(row).join("");
 }
 
+
+/* ============ الحروف الساكتة ============ */
+function renderSilent() {
+  if (typeof SILENT === "undefined") return;
+  $("#silentList").innerHTML = SILENT.map(s => `
+    <article class="card">
+      <div class="sound-head"><h3 class="en">${s.letter}</h3><span class="tag">ساكت</span></div>
+      <p>${s.rule}</p>
+      <div class="sound-words">${s.ex.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("")}</div>
+      <div class="note">مثال طبي: <b class="en">${s.med}</b> — ${s.medAr} <button class="chipbtn" style="margin-inline-start:8px" data-say="${s.med}">🔈 اسمع</button></div>
+    </article>`).join("");
+}
+
+/* ============ المفضلة وكلماتي والمراجعة ============ */
+const FAV_KEY = "natoq.fav", MINE_KEY = "natoq.mine", SRS_KEY = "natoq.srs";
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch (e) { return d; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+function favList() { return readJSON(FAV_KEY, []); }
+function isFav(en) { return favList().includes(en); }
+function toggleFav(en) {
+  const f = favList();
+  const i = f.indexOf(en);
+  if (i >= 0) f.splice(i, 1); else f.push(en);
+  writeJSON(FAV_KEY, f);
+}
+
+function myWords() { return readJSON(MINE_KEY, []); }
+function loadMine() {
+  myWords().forEach(w => { if (!WORDS.some(x => x.en === w.en)) WORDS.push(w); });
+}
+
+function srsData() { return readJSON(SRS_KEY, {}); }
+function recordWrongForReview(items) {
+  const d = srsData(); const now = Date.now(); const DAY = 86400000;
+  items.forEach(it => {
+    const w = it.w || it;
+    const name = w.en || (it.pair ? it.pair[it.target] : null);
+    if (!name) return;
+    const prev = d[name];
+    const step = prev ? Math.min((prev.step || 1) + 1, 2) : 1;
+    d[name] = { step, due: now + (step === 1 ? DAY : 3 * DAY), added: prev ? prev.added : now };
+  });
+  writeJSON(SRS_KEY, d);
+}
+function dueList() {
+  const d = srsData(); const now = Date.now();
+  return Object.entries(d).filter(([, v]) => v.due <= now).map(([en]) => WORDS.find(w => w.en === en)).filter(Boolean);
+}
+
+/* ============ البطاقات ============ */
+let flashList = [], flashIdx = 0, flashOpen = false;
+function startFlash() {
+  flashList = WORDS.filter(w => wordFilter === "all" || subjOf(w) === wordFilter);
+  flashIdx = 0; flashOpen = false; renderFlash();
+}
+function renderFlash() {
+  const box = $("#flashWrap");
+  if (!flashList.length) { box.innerHTML = `<p class="lead">مفيش كلمات في الاختيار ده.</p>`; return; }
+  const w = flashList[flashIdx];
+  box.innerHTML = `
+    <div class="flashcard" id="flashCard">
+      <div class="flashword en">${w.en}</div>
+      <div class="flashhint">${flashOpen ? "" : "دوس على الكارت تشوف النطق والمعنى"}</div>
+      ${flashOpen ? `<div class="ipa">${w.ipa}</div><div class="syl">${syllHTML(w)}</div><div class="meaning">${w.ar}</div>` : ""}
+    </div>
+    <div class="pathnav">
+      <button class="ghost" id="flashPrev">السابق</button>
+      <button class="primary" id="flashPlay">🔈 اسمع</button>
+      <button class="primary" id="flashNext">التالي</button>
+    </div>
+    <p class="count" style="text-align:center">${arNum(flashIdx + 1)} من ${arNum(flashList.length)}</p>`;
+  $("#flashCard").addEventListener("click", () => { flashOpen = !flashOpen; renderFlash(); });
+  $("#flashPlay").addEventListener("click", () => speak(w.en, 0.88));
+  $("#flashPrev").addEventListener("click", () => { flashIdx = Math.max(0, flashIdx - 1); flashOpen = false; renderFlash(); });
+  $("#flashNext").addEventListener("click", () => { flashIdx = Math.min(flashList.length - 1, flashIdx + 1); flashOpen = false; renderFlash(); });
+}
+
+/* ============ تقدمي ============ */
+function renderProgress() {
+  const steps = pathSteps();
+  const done = Math.min(pathState.i + 1, steps.length);
+  const pct = Math.round(done / steps.length * 100);
+  const due = dueList();
+  const favs = favList();
+  const mine = myWords();
+  $("#progressBody").innerHTML = `
+    <article class="card">
+      <h3>المسار</h3>
+      <p class="big" style="font-size:26px;margin:4px 0">${arNum(pct)}٪</p>
+      <div class="progress"><div style="height:100%;width:${pct}%;background:var(--teal);border-radius:999px"></div></div>
+      <p class="count">وصلت لخطوة ${arNum(done)} من ${arNum(steps.length)}.</p>
+    </article>
+    <article class="card">
+      <h3>مراجعة مستحقة</h3>
+      <p class="count">${arNum(due.length)} كلمة مستنية تراجعها.</p>
+      ${due.length ? due.slice(0, 12).map(w => `<div class="refrow"><button class="playbtn small" data-say="${w.en}">▶</button><div class="reftext"><div class="refen en">${w.en}</div><div class="refipa">${w.ipa}</div><div class="refar">${w.ar}</div></div></div>`).join("") : `<p class="count">مفيش حاجة مستحقة دلوقتي — الغلطات بترجع بعد يوم، وبعدها بعد ٣ أيام.</p>`}
+      ${due.length ? `<button class="primary" id="reviewNow">راجعهم دلوقتي</button>` : ""}
+    </article>
+    <article class="card">
+      <h3>حصيلتك</h3>
+      <p class="count">${arNum(favs.length)} كلمة في المفضلة · ${arNum(mine.length)} كلمة ضفتها بنفسك.</p>
+    </article>`;
+  const rb = $("#reviewNow");
+  if (rb) rb.addEventListener("click", () => {
+    showView("drill");
+    startDrill("stress", due.filter(w => w.syl.length >= 2).slice(0, 10));
+  });
+}
+
 /* ============ فيديوهات ============ */
 function renderVideos() {
   const box = $("#videosList");
@@ -777,8 +912,10 @@ document.addEventListener("click", e => {
 
 /* ============ تشغيل ============ */
 renderPath();
+renderSilent();
 renderParts();
 renderChart();
+renderModeChips();
 renderChips();
 renderWords();
 renderPhrases();
@@ -789,6 +926,30 @@ let lastView = "path";
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if (g) showView(g.dataset.goto);
+  const s = e.target.closest("[data-fav]");
+  if (s) {
+    toggleFav(s.dataset.fav);
+    s.classList.toggle("on");
+    s.textContent = s.classList.contains("on") ? "★" : "☆";
+    if (wordMode === "fav") renderWords();
+  }
+});
+
+$("#addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const en = $("#addEn").value.trim();
+  const ar = $("#addAr").value.trim();
+  const ipa = $("#addIpa").value.trim();
+  const sylRaw = $("#addSyl").value.trim();
+  if (!en || !ar) return;
+  const syl = sylRaw ? sylRaw.split(/[-·]/).map(x => x.trim()).filter(Boolean) : [en];
+  const w = { en: en.toLowerCase(), ar, ipa: ipa || "", syl, st: 0, subj: "mine" };
+  const mine = myWords().filter(x => x.en !== w.en);
+  mine.push(w); writeJSON(MINE_KEY, mine);
+  if (!WORDS.some(x => x.en === w.en)) WORDS.push(w);
+  $("#addForm").reset();
+  renderMine();
+  renderWords();
 });
 
 /* ---------- نطق أي كلمة ---------- */

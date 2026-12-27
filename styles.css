@@ -214,3 +214,13 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .pathnav .primary{flex:2;margin-top:0}
 .pathlinks{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
 .linkbtn{background:none;border:0;color:var(--teal);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+
+/* ---------- learning ---------- */
+.star{background:none;border:0;font-size:20px;color:#c7cfcb;cursor:pointer;padding:0 4px;line-height:1}
+.star.on{color:#d97706}
+.flashcard{background:#fff;border-radius:18px;padding:26px 18px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.06);cursor:pointer;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.flashword{font-size:28px;font-weight:800;direction:ltr}
+.flashhint{font-size:13px;color:var(--muted)}
+.addform{display:grid;gap:8px;margin-bottom:10px}
+.addform input{border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:15px;font-family:inherit}
+.addform .primary{margin-top:0}
