@@ -28,10 +28,10 @@ const HOTSPOTS = {
     { k: "portal vein", x: 18, y: 40, en: "portal vein", ipa: "/ˈpɔːrtəl veɪn/", syl: ["por","tal","vein"], st: 0, ar: "الوريد البابي" }
   ],
   kidney: [
-    { k: "kidney", x: 22, y: 30, en: "kidney", ipa: "/ˈkɪdni/", syl: ["kid","ney"], st: 0, ar: "الكلية" },
-    { k: "ureter", x: 43, y: 45, en: "ureter", ipa: "/ˈjʊrɪtər/", syl: ["u","re","ter"], st: 0, ar: "الحالب" },
-    { k: "bladder", x: 43, y: 53, en: "bladder", ipa: "/ˈblædər/", syl: ["blad","der"], st: 0, ar: "المثانة" },
-    { k: "urethra", x: 43, y: 60, en: "urethra", ipa: "/jʊˈriːθrə/", syl: ["u","re","thra"], st: 1, ar: "الإحليل" }
+    { k: "kidney", x: 17, y: 19, en: "kidney", ipa: "/ˈkɪdni/", syl: ["kid","ney"], st: 0, ar: "الكلية" },
+    { k: "ureter", x: 24, y: 35, en: "ureter", ipa: "/ˈjʊrɪtər/", syl: ["u","re","ter"], st: 0, ar: "الحالب" },
+    { k: "bladder", x: 32, y: 45, en: "bladder", ipa: "/ˈblædər/", syl: ["blad","der"], st: 0, ar: "المثانة" },
+    { k: "urethra", x: 32, y: 57, en: "urethra", ipa: "/jʊˈriːθrə/", syl: ["u","re","thra"], st: 1, ar: "الإحليل" }
   ],
   brain: [
     { k: "cerebrum", x: 32, y: 22, en: "cerebrum", ipa: "/səˈriːbrəm/", syl: ["cer","e","brum"], st: 1, ar: "المخ الكبير" },
