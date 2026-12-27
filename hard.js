@@ -106,7 +106,7 @@ function hardCardHTML(w, score, i) {
     </div>
     ${ipaHTML(w)}
     <div class="hmeaning">${w.ar}</div>
-    <div class="hchunks">${chunks.map((c, k) => `<button class="hchunk en ${k === adv.idx ? "hot" : ""}" data-hchunk="${i}:${k}">${c}</button>`).join("<span class=\\"hplus\\">+</span>")}</div>
+    <div class="hchunks">${chunks.map((c, k) => `<button class="hchunk en ${k === adv.idx ? "hot" : ""}" data-hchunk="${i}:${k}">${c}</button>`).join('<span class="hplus">+</span>')}</div>
     <div class="hsteps">
       <button class="hstep" data-hstep="1:${i}">١ · مقطع مقطع</button>
       <button class="hstep" data-hstep="2:${i}">٢ · مقطعين مع بعض</button>
@@ -167,7 +167,7 @@ function renderRepeat() {
     <article class="wcard repeatcard">
       <div class="hword en" style="font-size:26px;text-align:center">${w.en}</div>
       ${ipaHTML(w)}
-      <div class="hchunks" style="justify-content:center">${chunks.map(c => `<span class="hchunk en">${c}</span>`).join("<span class=\\"hplus\\">+</span>")}</div>
+      <div class="hchunks" style="justify-content:center">${chunks.map(c => `<span class="hchunk en">${c}</span>`).join('<span class="hplus">+</span>')}</div>
       <div class="actions">
         <button class="bigplay" id="repeatPlay">▶ اسمعها</button>
         <button class="mic" id="repeatMic">🎤 قولها</button>
