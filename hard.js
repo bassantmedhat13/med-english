@@ -42,11 +42,20 @@ function chunkWord(w) {
   const n = syl.length;
   if (n <= 3) return syl.slice();
   const base = Math.floor(n / 3), rem = n % 3;
-  const sizes = [base + (rem > 0 ? 1 : 0), base + (rem > 1 ? 1 : 0), base];
-  const out = []; let i = 0;
-  sizes.forEach(k => { out.push(syl.slice(i, i + k).join("")); i += k; });
-  if (i < n) out[out.length - 1] += syl.slice(i).join("");
-  return out.filter(Boolean);
+  let b1 = base + (rem > 0 ? 1 : 0);
+  let b2 = b1 + base + (rem > 1 ? 1 : 0);
+  // خلّي بداية المشدّد أول مقطع في شانك لو ممكن
+  const st = w.st;
+  if (st > 0 && st < n - 1) {
+    if (Math.abs(st - b1) <= 1 && st >= 1 && st <= n - 2) b1 = st;
+    else if (Math.abs(st - b2) <= 1 && st >= b1 + 1 && st <= n - 1) b2 = st;
+  }
+  // مقطع ميبدأش بحرف متحرك لو ينفع نزحزحه
+  if (b1 > 1 && /^[aeiou]/i.test(syl[b1])) b1--;
+  if (b2 > b1 + 1 && /^[aeiou]/i.test(syl[b2] || "")) b2--;
+  if (b2 >= n) b2 = n - 1;
+  if (b1 >= b2) b1 = Math.max(1, b2 - 1);
+  return [syl.slice(0, b1).join(""), syl.slice(b1, b2).join(""), syl.slice(b2).join("")].filter(Boolean);
 }
 
 function hardestChunk(w, chunks) {
