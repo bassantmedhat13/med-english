@@ -195,3 +195,22 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 
 /* ---------- exam timer ---------- */
 #qTimer{font-weight:800;color:var(--amber)}
+
+/* ---------- path ---------- */
+.pathbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+.pathbar-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:700}
+.progress{height:8px;background:#e9eeec;border-radius:999px;overflow:hidden}
+#pathFill{height:100%;width:0;background:var(--teal);border-radius:999px;transition:width .25s}
+.stepcard .stephead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.stepcard .phsym{font-size:26px;min-width:auto}
+.stepword{color:var(--muted);font-size:15px;flex:1}
+.muted{color:var(--muted);font-size:14px;margin:0 0 8px}
+.pathword{padding:11px 12px}
+.checkcard{margin-top:12px}
+.checkcard h3{font-size:16px;margin-bottom:4px}
+.checkcard p{font-size:14px;color:var(--muted);margin:0}
+.pathnav{display:flex;gap:8px;margin-top:14px}
+.pathnav .ghost{flex:1;margin-top:0}
+.pathnav .primary{flex:2;margin-top:0}
+.pathlinks{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
+.linkbtn{background:none;border:0;color:var(--teal);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer}

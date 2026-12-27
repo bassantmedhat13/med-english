@@ -125,8 +125,9 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["home", "sounds", "words", "phrases", "drill", "videos", "lookup", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
+if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
   if (name !== "search") lastView = name;
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
@@ -134,6 +135,101 @@ function showView(name) {
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+
+
+/* ============ المسار ============ */
+const PATH_ORDER = ["/b/","/m/","/n/","/t/","/d/","/k/","/ɡ/","/f/","/s/","/z/","/h/","/l/","/w/","/j/","/ʃ/",
+  "/p/","/v/","/θ/","/ð/","/ŋ/","/tʃ/","/dʒ/","/ʒ/","/r/",
+  "/ɪ/","/e/","/æ/","/ʌ/","/ə/","/ɒ/","/ʊ/","/iː/","/uː/","/ɑː/","/ɔː/","/ɜː/",
+  "/eɪ/","/aɪ/","/ɔɪ/","/aʊ/","/əʊ/","/ɪə/","/eə/","/ʊə/"];
+
+const pathState = { i: 0 };
+try { pathState.i = parseInt(localStorage.getItem("natoq.path") || "0", 10) || 0; } catch (e) {}
+
+function pathSteps() {
+  if (typeof PHONEMES === "undefined") return [];
+  return PATH_ORDER.map(s => PHONEMES.find(p => p.s === s)).filter(Boolean);
+}
+
+function wordsForStep(p) {
+  const out = [];
+  const add = w => {
+    const e = WORDS.find(x => x.en === w);
+    if (e && !out.some(o => o.en === e.en)) out.push(e);
+  };
+  (p.w || []).forEach(add);
+  (p.e || []).forEach(add);
+  return out;
+}
+
+function renderPath() {
+  const steps = pathSteps();
+  if (!steps.length) return;
+  pathState.i = Math.max(0, Math.min(pathState.i, steps.length - 1));
+  const p = steps[pathState.i];
+  const pct = Math.round(pathState.i / steps.length * 100);
+  $("#pathCount").textContent = `خطوة ${arNum(pathState.i + 1)} من ${arNum(steps.length)}`;
+  $("#pathPct").textContent = arNum(pct) + "٪";
+  $("#pathFill").style.width = pct + "%";
+  $("#pathPrev").disabled = pathState.i === 0;
+  $("#pathNext").textContent = pathState.i === steps.length - 1 ? "خلصت المسار 🎉" : "التالي";
+
+  const ws = wordsForStep(p);
+  const check = ws.find(w => w.syl.length >= 2) || ws[0];
+  $("#pathBody").innerHTML = `
+    <article class="card stepcard">
+      <div class="stephead">
+        <span class="phsym en">${p.s}</span>
+        <span class="stepword en">${p.say}</span>
+        <button class="chipbtn" data-say="${p.say}" data-rate="0.85">🔈 اسمع</button>
+      </div>
+      <span class="lbl">إزاي بيتعمل في بقك</span>
+      <p>${p.how}</p>
+      <p class="muted">${p.ar}</p>
+      <div class="note">${p.fix}</div>
+    </article>
+    <h3 class="chartgroup">كلمات الخطوة — دوس تسمع، وشوف الضغط فين</h3>
+    ${ws.map(w => `
+      <div class="wcard pathword">
+        <div class="wrow">
+          <button class="playbtn small" data-say="${w.en}">▶</button>
+          <div class="wbody">
+            <div class="wordline"><span class="word en">${w.en}</span></div>
+            <div class="ipa">${w.ipa}</div>
+            <div class="syl">${syllHTML(w)}</div>
+            <div class="meaning">${w.ar}</div>
+          </div>
+        </div>
+      </div>`).join("")}
+    ${check ? `<article class="card checkcard">
+      <h3>تشييك سريع</h3>
+      <p>دوس على المقطع اللي وقع عليه الضغط في <b class="en">${check.en}</b></p>
+      <div class="sylrow">${check.syl.map((s, i) => `<button class="sylbtn en" data-check="${i}" data-st="${check.st}">${s}</button>`).join("")}</div>
+      <div class="fb hidden" id="pathFb"></div>
+    </article>` : ""}`;
+
+  const fb = $("#pathFb");
+  $$("#pathBody [data-check]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.done) return;
+    const ok = +b.dataset.check === +b.dataset.st;
+    $$("#pathBody [data-check]").forEach(x => {
+      if (+x.dataset.check === +x.dataset.st) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    if (fb) setFb(fb, ok ? "ok" : "bad", ok ? "✅ تمام، كمل." : `❌ الضغط على <b class="en">${check.syl[check.st]}</b>. اسمعها تاني وجرّب.`);
+    speak(check.en, 0.85);
+  }));
+}
+
+function goStep(d) {
+  const steps = pathSteps();
+  pathState.i = Math.max(0, Math.min(pathState.i + d, steps.length - 1));
+  try { localStorage.setItem("natoq.path", String(pathState.i)); } catch (e) {}
+  renderPath();
+  window.scrollTo(0, 0);
+}
+$("#pathNext").addEventListener("click", () => goStep(1));
+$("#pathPrev").addEventListener("click", () => goStep(-1));
 
 /* ============ الأصوات ============ */
 const PH_GROUPS = [
@@ -640,13 +736,14 @@ document.addEventListener("click", e => {
 });
 
 /* ============ تشغيل ============ */
+renderPath();
 renderChart();
 renderChips();
 renderWords();
 renderPhrases();
 renderVideos();
 
-let lastView = "home";
+let lastView = "path";
 
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
