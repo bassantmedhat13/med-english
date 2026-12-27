@@ -150,3 +150,29 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .tab .ico svg{width:22px;height:22px}
 .tab.active{color:var(--teal);font-weight:800}
 @media (min-width:520px){ .tab{font-size:12px} }
+
+/* ---------- appbar search ---------- */
+.appbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.searchbtn{background:rgba(255,255,255,.16);border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:17px;cursor:pointer}
+.searchwrap{padding-top:10px}
+.searchwrap input{width:100%;border:0;border-radius:12px;padding:11px 13px;font-size:16px;font-family:inherit;background:rgba(255,255,255,.95);color:#14231f}
+
+/* ---------- phoneme chart ---------- */
+.chartgroup{font-size:15px;color:var(--teal);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.gcount{background:#e6f2ee;color:var(--teal);border-radius:999px;font-size:12px;padding:1px 8px;font-weight:700}
+.ph{background:#fff;border-radius:14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 5px 14px rgba(0,0,0,.03);overflow:hidden}
+.ph summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
+.ph summary::-webkit-details-marker{display:none}
+.phsym{font-size:20px;font-weight:800;color:var(--ink);min-width:52px}
+.phword{font-size:15px;color:var(--muted);flex:1}
+.phplay{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
+.ph[open] summary{border-bottom:1px solid var(--line)}
+.phbody{padding:12px 14px 14px}
+.phbody p{margin:0 0 8px;font-size:15px}
+.phbtns{margin:8px 0 2px}
+.chipbtn{border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+
+/* ---------- phrases ---------- */
+.phrase{direction:ltr;unicode-bidi:isolate;font-size:18px;line-height:1.5;color:var(--ink)}
+.phrase b{color:var(--amber);font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.phrasenote{font-size:13px;color:var(--muted);margin-top:5px}

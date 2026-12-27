@@ -125,30 +125,54 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["sounds", "words", "drill", "videos", "ref"];
+const VIEWS = ["sounds", "words", "phrases", "drill", "videos", "search"];
 function showView(name) {
+  if (name !== "search") lastView = name;
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
 
-/* ============ الصوتيات ============ */
-function renderSounds() {
-  const box = $("#soundsList");
-  box.innerHTML = SOUNDS.map(s => {
-    const words = s.words.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("");
-    return `<article class="card">
-      <div class="sound-head"><h3>${s.title}</h3></div>
-      <span class="tag">${s.tag}</span>
-      <span class="lbl">إزاي بيتعمل في بقك</span>
-      <p>${s.how}</p>
-      <span class="lbl">${s.arabic}</span>
-      <p>${s.change}</p>
-      ${s.warn ? `<div class="note">${s.warn}</div>` : ""}
-      <span class="lbl" style="margin-top:12px">كلمات طبية بالصوت ده — دوس تسمع</span>
-      <div class="sound-words">${words}</div>
-    </article>`;
+/* ============ الأصوات ============ */
+const PH_GROUPS = [
+  ["plosive", "الانفجارية — الهوا بيتقفل وبعدين ينفجر"],
+  ["fricative", "الاحتكاكية — الهوا بيعدي في مجرى ضيق"],
+  ["affricate", "المدمجة — انفجار + احتكاك مع بعض"],
+  ["nasal", "الأنفية — الهوا بيخرج من الأنف"],
+  ["approximant", "التقريبية — قريبة من الحرف المتحرك"],
+  ["short", "المصوّتات القصيرة"],
+  ["long", "المصوّتات الطويلة"],
+  ["diphthong", "المصوّتات المركبة — صوتين في مقطع واحد"]
+];
+
+function renderChart() {
+  const box = $("#chartList");
+  if (typeof PHONEMES === "undefined") return;
+  box.innerHTML = PH_GROUPS.map(([g, label]) => {
+    const items = PHONEMES.filter(p => p.g === g);
+    if (!items.length) return "";
+    return `<h3 class="chartgroup">${label} <span class="gcount">${arNum(items.length)}</span></h3>
+      ${items.map(p => `
+        <details class="ph">
+          <summary>
+            <span class="phsym en">${p.s}</span>
+            <span class="phword en">${p.say}</span>
+            <span class="phplay">▶</span>
+          </summary>
+          <div class="phbody">
+            <span class="lbl">إزاي بيتعمل في بقك</span>
+            <p>${p.how}</p>
+            <span class="lbl">${p.ar}</span>
+            <span class="lbl" style="margin-top:8px">الغلطة اللي بنعملها</span>
+            <p>${p.fix}</p>
+            <div class="phbtns">
+              <button class="chipbtn" data-say="${p.say}" data-rate="0.85">🔈 اسمع الصوت</button>
+            </div>
+            <span class="lbl" style="margin-top:10px">كلمات فيها الصوت</span>
+            <div class="sound-words">${p.w.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("")}</div>
+          </div>
+        </details>`).join("")}`;
   }).join("");
 }
 
@@ -283,25 +307,10 @@ async function handleSayIt(btn, word, group, onMark) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-mic]");
   if (b) handleSayIt(b, b.dataset.mic, null, null);
+  const p = e.target.closest("[data-mic-phrase]");
+  if (p) handleSayIt(p, p.dataset.micPhrase, null, null);
 });
 
-/* ============ المعاني (مرجع) ============ */
-function renderRef(q) {
-  const term = (q || "").trim().toLowerCase();
-  const list = WORDS.filter(w => !term || w.en.includes(term) || w.ar.includes(q.trim()))
-    .slice().sort((a, b) => a.en.localeCompare(b.en));
-  $("#refCount").textContent = `${arNum(list.length)} كلمة`;
-  $("#refList").innerHTML = list.map(w => `
-    <div class="refrow">
-      <button class="playbtn small" data-say="${w.en}" aria-label="اسمع">▶</button>
-      <div class="reftext">
-        <div class="refen">${w.en}</div>
-        <div class="refipa">${w.ipa}</div>
-        <div class="refar">${w.ar}</div>
-      </div>
-    </div>`).join("");
-}
-$("#refSearch").addEventListener("input", e => renderRef(e.target.value));
 
 /* ============ تدريب ============ */
 const drill = { mode: null, items: [], i: 0, score: 0, wrong: [], locked: false };
@@ -465,6 +474,68 @@ $("#backHomeBtn").addEventListener("click", () => {
   $("#drillHome").classList.remove("hidden");
 });
 
+/* ============ عبارات ============ */
+function stressHTML(p) {
+  return p.stress.split(" ").map(tok => {
+    const clean = tok.replace(/[.,?]/g, "");
+    const punct = tok.slice(clean.length);
+    const isCap = clean.length > 1 && clean === clean.toUpperCase() && /[A-Z]/.test(clean);
+    return (isCap ? `<b>${clean.toLowerCase()}</b>` : clean.toLowerCase()) + punct;
+  }).join(" ");
+}
+
+function renderPhrases() {
+  const box = $("#phrasesList");
+  if (typeof PHRASES === "undefined") return;
+  box.innerHTML = PHRASES.map((p, i) => `
+    <article class="wcard">
+      <div class="wrow">
+        <button class="playbtn" data-say="${p.en}" aria-label="اسمع الجملة">▶</button>
+        <div class="wbody">
+          <div class="phrase en">${stressHTML(p)}</div>
+          <div class="meaning">${p.ar}</div>
+          <div class="phrasenote">${p.note}</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="mic" data-mic-phrase="${p.en}">🎤 قولها</button>
+        <button class="slow" data-say="${p.en}" data-rate="0.6">بطيء</button>
+      </div>
+      <div class="fb hidden"></div>
+    </article>`).join("");
+}
+
+/* ============ بحث ============ */
+function runSearch(q) {
+  const term = q.trim().toLowerCase();
+  const view = $("#view-search");
+  if (!term) { view.classList.add("hidden"); showView(lastView); return; }
+  VIEWS.filter(v => v !== "search").forEach(v => $("#view-" + v).classList.add("hidden"));
+  view.classList.remove("hidden");
+  $$(".tab").forEach(t => t.classList.remove("active"));
+
+  const phs = (typeof PHONEMES !== "undefined" ? PHONEMES : []).filter(p =>
+    p.s.includes(term) || p.say.toLowerCase().includes(term) ||
+    p.w.some(w => w.toLowerCase().includes(term)) || p.how.includes(term) || p.ar.includes(term));
+  const wds = WORDS.filter(w => w.en.toLowerCase().includes(term) || w.ar.includes(q.trim()));
+  const phs2 = (typeof PHRASES !== "undefined" ? PHRASES : []).filter(p =>
+    p.en.toLowerCase().includes(term) || p.ar.includes(q.trim()));
+
+  let out = "";
+  if (phs.length) out += `<h3 class="chartgroup">أصوات (${arNum(phs.length)})</h3>` + phs.map(p => `
+    <div class="refrow"><button class="playbtn small" data-say="${p.say}">▶</button>
+    <div class="reftext"><div class="refen en">${p.s}</div><div class="refar">${p.how}</div></div></div>`).join("");
+  if (wds.length) out += `<h3 class="chartgroup">كلمات (${arNum(wds.length)})</h3>` + wds.map(w => `
+    <div class="refrow"><button class="playbtn small" data-say="${w.en}">▶</button>
+    <div class="reftext"><div class="refen en">${w.en}</div><div class="refipa">${w.ipa}</div><div class="refar">${w.ar}</div></div></div>`).join("");
+  if (phs2.length) out += `<h3 class="chartgroup">عبارات (${arNum(phs2.length)})</h3>` + phs2.map(p => `
+    <div class="refrow"><button class="playbtn small" data-say="${p.en}">▶</button>
+    <div class="reftext"><div class="refen en">${p.en}</div><div class="refar">${p.ar}</div></div></div>`).join("");
+  if (!out) out = `<p class="lead">مفيش نتايج لـ «${q.trim()}». جرّب كلمة إنجليزية، أو جزء من المعنى بالعربي.</p>`;
+  $("#searchResults").innerHTML = out;
+  $("#searchCount").textContent = `${arNum(phs.length + wds.length + phs2.length)} نتيجة`;
+}
+
 /* ============ فيديوهات ============ */
 function renderVideos() {
   const box = $("#videosList");
@@ -498,11 +569,20 @@ document.addEventListener("click", e => {
 });
 
 /* ============ تشغيل ============ */
-renderSounds();
+renderChart();
 renderChips();
 renderWords();
-renderRef("");
+renderPhrases();
 renderVideos();
+
+let lastView = "sounds";
+$("#searchToggle").addEventListener("click", () => {
+  const w = $("#searchWrap");
+  w.classList.toggle("hidden");
+  if (!w.classList.contains("hidden")) $("#globalSearch").focus();
+  else { $("#globalSearch").value = ""; runSearch(""); }
+});
+$("#globalSearch").addEventListener("input", e => runSearch(e.target.value));
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
