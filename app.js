@@ -125,7 +125,7 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "progress", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "connected", "progress", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
@@ -791,6 +791,19 @@ document.addEventListener("click", e => {
   if (sysFilter) { wordFilter = "all"; renderChips(); showView("words"); renderWords(); }
 });
 
+
+/* ============ الكلام المتصل ============ */
+function renderConnected() {
+  if (typeof CONNECTED === "undefined") return;
+  $("#connectedList").innerHTML = CONNECTED.map(c => `
+    <article class="card">
+      <h3>${c.t}</h3>
+      <p>${c.how}</p>
+      <div class="sound-words">${c.ex.map(e => `<button class="wordchip" data-say="${e}"><span class="dot">▶</span><span class="en">${e}</span></button>`).join("")}</div>
+      <div class="note">${c.tip}</div>
+    </article>`).join("");
+}
+
 /* ============ الحروف الساكتة ============ */
 function renderSilent() {
   if (typeof SILENT === "undefined") return;
@@ -935,6 +948,7 @@ document.addEventListener("click", e => {
 /* ============ تشغيل ============ */
 renderPath();
 renderSilent();
+renderConnected();
 renderSystems();
 renderParts();
 renderChart();
