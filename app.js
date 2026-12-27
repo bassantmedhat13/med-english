@@ -287,8 +287,10 @@ function renderChart() {
             <div class="phbtns">
               <button class="chipbtn" data-say="${p.say}" data-rate="0.85">🔈 اسمع الصوت</button>
             </div>
-            <span class="lbl" style="margin-top:10px">كلمات فيها الصوت</span>
+            <span class="lbl" style="margin-top:10px">كلمات طبية فيها الصوت</span>
             <div class="sound-words">${p.w.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("")}</div>
+            ${(() => { const ev = everydayForStep(p, 4); return ev.length ? `<span class="lbl" style="margin-top:10px">وكلمات إنجليزية عامة</span>
+            <div class="sound-words">${ev.map(w => `<button class="wordchip" data-say="${w.en}"><span class="dot">▶</span><span class="en">${w.en}</span></button>`).join("")}</div>` : ""; })()}
           </div>
         </details>`).join("")}`;
   }).join("");
