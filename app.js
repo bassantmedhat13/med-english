@@ -151,6 +151,26 @@ function pathSteps() {
   return PATH_ORDER.map(s => PHONEMES.find(p => p.s === s)).filter(Boolean);
 }
 
+
+/* مطابقة الصوت في الـ IPA (بتراعي الفروق الأمريكية) */
+const SYM_PATTERNS = {
+  "/ɜː/": "ɜr|ɜː|ɜ", "/əʊ/": "oʊ|əʊ", "/ɪə/": "ɪr|ɪə", "/eə/": "er|eə",
+  "/ʊə/": "ʊr|ʊə", "/ɒ/": "ɑ|ɒ", "/ɔː/": "ɔ", "/ɑː/": "ɑ", "/iː/": "iː",
+  "/uː/": "uː", "/ɡ/": "ɡ|g", "/r/": "r", "/j/": "j", "/e/": "e", "/æ/": "æ",
+  "/ʌ/": "ʌ", "/ə/": "ə", "/ʊ/": "ʊ", "/ɪ/": "ɪ", "/θ/": "θ", "/ð/": "ð",
+  "/ʃ/": "ʃ", "/ʒ/": "ʒ", "/ŋ/": "ŋ", "/tʃ/": "tʃ", "/dʒ/": "dʒ"
+};
+function ipaHasSound(ipa, sym) {
+  if (!ipa) return false;
+  const clean = ipa.replace(/[\/ˈˌ.\s]/g, "");
+  const pat = SYM_PATTERNS[sym] || sym.replace(/[\/]/g, "");
+  return new RegExp(pat).test(clean);
+}
+function everydayForStep(p, limit) {
+  if (typeof EVERYDAY === "undefined") return [];
+  return EVERYDAY.filter(w => ipaHasSound(w.ipa, p.s)).slice(0, limit || 3);
+}
+
 function wordsForStep(p) {
   const out = [];
   const add = w => {
@@ -159,6 +179,7 @@ function wordsForStep(p) {
   };
   (p.w || []).forEach(add);
   (p.e || []).forEach(add);
+  everydayForStep(p, 3).forEach(w => { if (!out.some(o => o.en === w.en)) out.push(w); });
   return out;
 }
 
