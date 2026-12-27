@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إنجليزي طبي — نطق وصوتيات</title>
+<meta name="description" content="تطبيق عربي لتمرين نطق المصطلحات الطبية الإنجليزية لطلبة الطب الناطقين بالعربية.">
+<meta name="theme-color" content="#0e6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="appbar">
+  <h1>إنجليزي طبي</h1>
+  <p class="sub">تمرين نطق لطلبة الطب · الصوت أمريكي</p>
+</header>
+
+<div id="voiceWarn" class="warn hidden" role="status"></div>
+
+<main>
+
+  <!-- ================= الصوتيات ================= -->
+  <section id="view-sounds" class="view">
+    <p class="lead">الأصوات اللي بتلخبط المصريين في الإنجليزي: كل صوت معاه إزاي بيتعمل في بقك، وأقرب صوت عربي ليه، وإيه اللي تغيّره، وكلمات طبية تتمرن عليها.</p>
+    <div id="soundsList"></div>
+  </section>
+
+  <!-- ================= الكلمات ================= -->
+  <section id="view-words" class="view hidden">
+    <p class="lead">دوس على الزرار الكبير تسمع الكلمة، وشوف تقطيعها والضغط واقع فين، وبعدين دوس <b>قولها</b> وتسمع نفسك. التطبيق يقولك اتعرّف على الكلمة ولا لأ.</p>
+    <div id="groupChips" class="chips"></div>
+    <div id="wordsList"></div>
+  </section>
+
+  <!-- ================= تدريب ================= -->
+  <section id="view-drill" class="view hidden">
+    <div id="drillHome">
+      <p class="lead">ثلاث تمارين، كلها على النطق. ١٠ أسئلة في الجولة، وفي الآخر تعيد اللي غلطت فيه.</p>
+      <button class="mode" data-mode="repeat">
+        <span class="mode-title">اسمع وكرر</span>
+        <span class="mode-sub">تسمع كلمة طبية ← تقولها ← التطبيق يقولك اتعرّف عليها ولا لأ</span>
+      </button>
+      <button class="mode" data-mode="pair">
+        <span class="mode-title">فرّق بين الصوتين</span>
+        <span class="mode-sub">تسمع كلمة من زوج متشابه (vein / feign) ← تختار اللي سمعته</span>
+      </button>
+      <button class="mode" data-mode="stress">
+        <span class="mode-title">المقطع المشدّد</span>
+        <span class="mode-sub">تسمع كلمة طويلة ← تدوس على المقطع اللي وقع عليه الضغط</span>
+      </button>
+      <div class="hintbox">
+        <strong>محتاج نت؟</strong> التمارين بتستخدم صوت الموبايل. لو مفيش صوت إنجليزي متسطّب، الرسالة اللي فوق هتقولك تعمل إيه.
+      </div>
+    </div>
+
+    <div id="quiz" class="hidden">
+      <div class="quiztop">
+        <span id="qProgress">سؤال ١ من ١٠</span>
+        <span id="qScore">صح: ٠</span>
+      </div>
+      <div class="qcard">
+        <div id="qBody"></div>
+        <div id="qFeedback" class="feedback hidden"></div>
+        <button id="nextBtn" class="primary hidden">اللي بعده</button>
+      </div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="resultcard">
+        <p id="resultScore" class="big"></p>
+        <p id="resultMsg"></p>
+        <button id="retryWrongBtn" class="primary hidden">عيد اللي غلطت فيه</button>
+        <button id="restartBtn" class="ghost">جولة جديدة</button>
+        <button id="backHomeBtn" class="ghost">غيّر التمرين</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= فيديوهات ================= -->
+  <section id="view-videos" class="view hidden">
+    <p class="lead">فيديوهات مختارة بتشرح نفس اللي التطبيق بيشرحه: الأصوات، والضغط، ونطق المصطلحات الطبية. الفيديو بيشتغل جوه التطبيق.</p>
+    <div id="videosList"></div>
+  </section>
+
+  <!-- ================= المعاني ================= -->
+  <section id="view-ref" class="view hidden">
+    <p class="lead">قايمة مرجعية سريعة للمعاني — للرجوع بس، التمرين هو الأساس. كل كلمة ليها زرار سماع.</p>
+    <div class="searchbar">
+      <input id="refSearch" type="search" inputmode="search" placeholder="دوّر بالإنجليزي أو بالعربي…" autocomplete="off">
+    </div>
+    <p id="refCount" class="count"></p>
+    <div id="refList"></div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="sounds"><span class="ico">🔈</span><span>الصوتيات</span></button>
+  <button class="tab" data-view="words"><span class="ico">🗣️</span><span>الكلمات</span></button>
+  <button class="tab" data-view="drill"><span class="ico">🎯</span><span>تدريب</span></button>
+  <button class="tab" data-view="videos"><span class="ico">▶️</span><span>فيديوهات</span></button>
+  <button class="tab" data-view="ref"><span class="ico">📖</span><span>المعاني</span></button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

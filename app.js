@@ -1,0 +1,507 @@
+/* ============ أدوات عامة ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const AR_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+const arNum = n => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+
+/* ============ الصوت ============ */
+let voices = [], enVoice = null, voiceTried = false;
+
+function pickVoice() {
+  voices = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const en = voices.filter(v => /^en\b/i.test(v.lang) || /^en[-_]/i.test(v.lang));
+  enVoice =
+    en.find(v => /en[-_]US/i.test(v.lang) && /google|samsung|natural|enhanced/i.test(v.name)) ||
+    en.find(v => /en[-_]US/i.test(v.lang)) ||
+    en.find(v => /en[-_]GB/i.test(v.lang)) ||
+    en[0] || null;
+  updateVoiceWarn();
+}
+
+function updateVoiceWarn() {
+  const box = $("#voiceWarn");
+  if (!("speechSynthesis" in window)) {
+    box.textContent = "المتصفح ده مش بيدعم النطق الصوتي. جرّب تفتح التطبيق من كروم على أندرويد.";
+    box.classList.remove("hidden");
+    return;
+  }
+  if (voices.length === 0 && !voiceTried) return; // لسه بيحمّل
+  if (!enVoice) {
+    box.textContent = "مفيش صوت إنجليزي متسطّب على الموبايل، فالكلمات مش هتتسمع. الحل: إعدادات أندرويد ← النظام ← اللغة والإدخال ← تحويل النص لكلام ← نزّل حزمة إنجليزي (الولايات المتحدة). بعدها اقفل التطبيق وافتحه تاني. لحد ساعتها كل الكلمات والنطق مكتوبين قدامك.";
+    box.classList.remove("hidden");
+  } else {
+    box.classList.add("hidden");
+  }
+}
+
+if ("speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.addEventListener("voiceschanged", pickVoice);
+  setTimeout(() => { voiceTried = true; pickVoice(); }, 1400);
+}
+
+function speak(text, rate) {
+  if (!("speechSynthesis" in window)) { updateVoiceWarn(); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = enVoice ? enVoice.lang : "en-US";
+    if (enVoice) u.voice = enVoice;
+    u.rate = rate || 0.92;
+    u.pitch = 1;
+    u.onerror = () => { voiceTried = true; updateVoiceWarn(); };
+    speechSynthesis.speak(u);
+  } catch (e) { updateVoiceWarn(); }
+}
+
+/* ============ التسميع (SpeechRecognition) ============ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+
+function normWord(s) {
+  return (s || "").toLowerCase().replace(/[^a-z]/g, "");
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function isMatch(alt, word) {
+  const a = normWord(alt), t = normWord(word);
+  if (!a || !t) return false;
+  if (a === t) return true;
+  if (a.split(" ").includes(t)) return true;
+  if (t.length >= 6 && lev(a, t) <= 1) return true;
+  return false;
+}
+
+function listen(word, cb) {
+  if (!SR) { cb({ type: "unavailable" }); return; }
+  if (activeRec) { try { activeRec.abort(); } catch (e) {} }
+  let rec;
+  try { rec = new SR(); } catch (e) { cb({ type: "unavailable" }); return; }
+  activeRec = rec;
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  rec.maxAlternatives = 5;
+  rec.continuous = false;
+  let finished = false;
+  const finish = payload => { if (finished) return; finished = true; activeRec = null; cb(payload); };
+
+  rec.onresult = e => {
+    const alts = Array.from(e.results[0] || []).map(r => r.transcript);
+    finish({ type: "result", alts });
+  };
+  rec.onerror = e => finish({ type: "error", code: e.error || "error" });
+  rec.onend = () => finish({ type: "error", code: "no-speech" });
+  try { rec.start(); } catch (e) { finish({ type: "error", code: "start" }); }
+}
+
+/* ============ تسجيل صوتي بديل ============ */
+let mediaStream = null, mediaRec = null;
+async function recordClip(seconds) {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return null;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  mediaStream = stream;
+  const chunks = [];
+  const rec = new MediaRecorder(stream);
+  mediaRec = rec;
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(res => { rec.onstop = res; });
+  rec.start();
+  await new Promise(r => setTimeout(r, seconds * 1000));
+  try { rec.stop(); } catch (e) {}
+  await stopped;
+  stream.getTracks().forEach(t => t.stop());
+  return new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" });
+}
+
+/* ============ التبويبات ============ */
+const VIEWS = ["sounds", "words", "drill", "videos", "ref"];
+function showView(name) {
+  VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+$$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+
+/* ============ الصوتيات ============ */
+function renderSounds() {
+  const box = $("#soundsList");
+  box.innerHTML = SOUNDS.map(s => {
+    const words = s.words.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("");
+    return `<article class="card">
+      <div class="sound-head"><h3 class="en">${s.title}</h3></div>
+      <span class="tag">${s.tag}</span>
+      <span class="lbl">إزاي بيتعمل في بقك</span>
+      <p>${s.how}</p>
+      <span class="lbl">${s.arabic}</span>
+      <p>${s.change}</p>
+      ${s.warn ? `<div class="note">${s.warn}</div>` : ""}
+      <span class="lbl" style="margin-top:12px">كلمات طبية بالصوت ده — دوس تسمع</span>
+      <div class="sound-words">${words}</div>
+    </article>`;
+  }).join("");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]");
+  if (b) speak(b.dataset.say, 0.9);
+});
+
+/* ============ الكلمات ============ */
+let wordFilter = "all";
+function renderChips() {
+  const groups = [["all", "الكل"], ...Object.entries(GROUP_LABELS)];
+  $("#groupChips").innerHTML = groups.map(([k, label]) =>
+    `<button class="chip ${k === wordFilter ? "active" : ""}" data-g="${k}">${label}</button>`).join("");
+  $$("#groupChips .chip").forEach(c => c.addEventListener("click", () => {
+    wordFilter = c.dataset.g; renderChips(); renderWords();
+  }));
+}
+
+function syllHTML(w) {
+  return w.syl.map((s, i) => i === w.st ? `<b>${s}</b>` : s).join("·");
+}
+
+function renderWords() {
+  const list = WORDS.filter(w => wordFilter === "all" || w.g === wordFilter);
+  $("#wordsList").innerHTML = list.map(w => `
+    <article class="wcard" data-word="${w.en}">
+      <div class="wrow">
+        <button class="playbtn" data-say="${w.en}" aria-label="اسمع ${w.en}">▶</button>
+        <div class="wbody">
+          <div class="wordline">
+            <span class="word en">${w.en}</span>
+            <button class="slow" data-say="${w.en}" data-rate="0.6">🐢 بطيء</button>
+          </div>
+          <div class="ipa">${w.ipa}</div>
+          <div class="syl">${syllHTML(w)}</div>
+          <div class="meaning">${w.ar}</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="mic" data-mic="${w.en}">🎤 قولها</button>
+      </div>
+      <div class="fb hidden"></div>
+    </article>`).join("");
+}
+
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-rate]");
+  if (s) speak(s.dataset.say, parseFloat(s.dataset.rate));
+});
+
+/* --- كلام: نطق + تسميع --- */
+function setFb(el, kind, html) {
+  el.className = "fb " + kind;
+  el.innerHTML = html;
+  el.classList.remove("hidden");
+}
+
+async function handleSayIt(btn, word, group, onMark) {
+  const card = btn.closest(".wcard, .qcard");
+  const fb = card.querySelector(".fb");
+  const target = WORDS.find(w => w.en === word) || { g: group, en: word };
+  btn.disabled = true;
+  btn.classList.add("rec");
+  btn.textContent = "🎤 بتسمع…";
+
+  const reset = () => {
+    btn.disabled = false;
+    btn.classList.remove("rec");
+    btn.textContent = "🎤 قولها";
+  };
+
+  if (!SR) {
+    // fallback: نسجّل ونسمع نفسنا
+    btn.textContent = "🎤 سجّل ٤ ثواني";
+    try {
+      const blob = await recordClip(4);
+      reset();
+      if (!blob) throw new Error("no recorder");
+      const url = URL.createObjectURL(blob);
+      fb.className = "fb info";
+      fb.innerHTML = `اسمعه على نفسك وبعدين قيّم نفسك:
+        <audio controls src="${url}" style="width:100%;margin-top:8px"></audio>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="mic" data-self="1">✅ نطقتها صح</button>
+          <button class="mic" data-self="0">🔁 محتاج أعيد</button>
+        </div>`;
+      fb.querySelectorAll("[data-self]").forEach(b => b.addEventListener("click", () => {
+        const ok = b.dataset.self === "1";
+        setFb(fb, ok ? "ok" : "bad", ok ? "تمام 👏 كررها كام مرة كمان عشان تثبت." : "معلش، اسمعها تاني وقولها بالراحة: <b class='en'>" + word + "</b>");
+        if (onMark) onMark(ok);
+      }));
+    } catch (err) {
+      reset();
+      setFb(fb, "bad", "مش قادر أفتح المايك. اتأكد إن المتصفح مسموح له بالميكروفون، أو اسمع الكلمة وكررها لوحدك.");
+      if (onMark) onMark(null);
+    }
+    return;
+  }
+
+  listen(word, res => {
+    reset();
+    if (res.type === "unavailable") {
+      setFb(fb, "bad", "التسميع مش متاح على المتصفح ده. اسمع الكلمة وكررها بصوت عالي، وبعدين قيّم نفسك.");
+      if (onMark) onMark(null);
+      return;
+    }
+    if (res.type === "error") {
+      const msg = res.code === "not-allowed" || res.code === "service-not-allowed"
+        ? "محتاج إذن المايك: من إعدادات الموقع في كروم ← أذونات ← الميكروفون ← اسمح."
+        : res.code === "no-speech"
+          ? "ما سمعتش حاجة. قرّب الموبايل من بقك وكرر."
+          : "حصلت مشكلة في التسميع، جرّب تاني.";
+      setFb(fb, "info", msg);
+      if (onMark) onMark(null);
+      return;
+    }
+    const alts = res.alts || [];
+    const ok = alts.some(a => isMatch(a, word));
+    const heard = alts[0] || "";
+    if (ok) {
+      setFb(fb, "ok", `✅ تمام — الموبايل سمع <span class="heard">${heard}</span>.`);
+      if (onMark) onMark(true);
+    } else {
+      const fix = FIXES[target.g] || "اسمعها تاني وجرّب تقولها أبطأ شوية.";
+      setFb(fb, "bad", `❌ الموبايل سمع <span class="heard">${heard || "حاجة مش واضحة"}</span>.<br>${fix}`);
+      if (onMark) onMark(false);
+    }
+  });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-mic]");
+  if (b) handleSayIt(b, b.dataset.mic, null, null);
+});
+
+/* ============ المعاني (مرجع) ============ */
+function renderRef(q) {
+  const term = (q || "").trim().toLowerCase();
+  const list = WORDS.filter(w => !term || w.en.includes(term) || w.ar.includes(q.trim()))
+    .slice().sort((a, b) => a.en.localeCompare(b.en));
+  $("#refCount").textContent = `${arNum(list.length)} كلمة`;
+  $("#refList").innerHTML = list.map(w => `
+    <div class="refrow">
+      <button class="playbtn small" data-say="${w.en}" aria-label="اسمع">▶</button>
+      <div class="reftext">
+        <div class="refen">${w.en}</div>
+        <div class="refipa">${w.ipa}</div>
+        <div class="refar">${w.ar}</div>
+      </div>
+    </div>`).join("");
+}
+$("#refSearch").addEventListener("input", e => renderRef(e.target.value));
+
+/* ============ تدريب ============ */
+const drill = { mode: null, items: [], i: 0, score: 0, wrong: [], locked: false };
+
+function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+function sample(arr, n) { return shuffle(arr).slice(0, n); }
+
+function buildItems(mode, pool) {
+  if (mode === "pair") {
+    return sample(PAIRS, 10).map(p => ({ pair: p, target: Math.random() < 0.5 ? "a" : "b" }));
+  }
+  if (mode === "stress") {
+    const long = WORDS.filter(w => w.syl.length >= 3);
+    return sample(pool && pool.length ? pool : long, Math.min(10, (pool && pool.length) || long.length));
+  }
+  return sample(pool && pool.length ? pool : WORDS, Math.min(10, (pool && pool.length) || WORDS.length));
+}
+
+function startDrill(mode, pool) {
+  drill.mode = mode;
+  drill.items = buildItems(mode, pool);
+  drill.i = 0; drill.score = 0; drill.wrong = []; drill.locked = false;
+  $("#drillHome").classList.add("hidden");
+  $("#result").classList.add("hidden");
+  $("#quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function updateScorebar() {
+  $("#qProgress").textContent = `سؤال ${arNum(drill.i + 1)} من ${arNum(drill.items.length)}`;
+  $("#qScore").textContent = `صح: ${arNum(drill.score)}`;
+}
+
+function nextQuestion() {
+  drill.i++;
+  if (drill.i >= drill.items.length) return showResult();
+  drill.locked = false;
+  renderQuestion();
+}
+
+function showResult() {
+  $("#quiz").classList.add("hidden");
+  $("#result").classList.remove("hidden");
+  const total = drill.items.length;
+  const pct = total ? Math.round(drill.score / total * 100) : 0;
+  $("#resultScore").textContent = `${arNum(drill.score)} من ${arNum(total)}`;
+  $("#resultMsg").textContent = pct >= 90 ? "ممتاز 👏 النطق بقى ثابت."
+    : pct >= 60 ? "كويس. أعِد اللي غلطت فيه وهتلاقي فرق."
+    : "عادي، ده تمرين. أعِد اللي غلطت فيه ببطء.";
+  $("#retryWrongBtn").classList.toggle("hidden", drill.wrong.length === 0);
+}
+
+function renderQuestion() {
+  const body = $("#qBody");
+  const fb = $("#qFeedback");
+  fb.classList.add("hidden");
+  $("#nextBtn").classList.add("hidden");
+  updateScorebar();
+
+  if (drill.mode === "repeat") {
+    const w = drill.items[drill.i];
+    body.innerHTML = `
+      <button class="bigplay" id="playQ">▶ اسمع الكلمة</button>
+      <div style="text-align:center;margin-top:16px">
+        <div class="word en" style="font-size:26px">${w.en}</div>
+        <div class="ipa">${w.ipa}</div>
+        <div class="syl" style="font-size:19px">${syllHTML(w)}</div>
+        <div class="meaning">${w.ar}</div>
+      </div>
+      <div class="actions"><button class="mic" data-mic2="${w.en}">🎤 قولها</button></div>
+      <div class="fb hidden"></div>`;
+    $("#playQ").addEventListener("click", () => speak(w.en, 0.88));
+    const mic = body.querySelector("[data-mic2]");
+    mic.addEventListener("click", () => handleSayIt(mic, w.en, w.g, ok => {
+      if (ok === null) return;
+      if (ok) drill.score++; else drill.wrong.push(w);
+      updateScorebar();
+      $("#nextBtn").classList.remove("hidden");
+    }));
+    speak(w.en, 0.88);
+  }
+
+  if (drill.mode === "pair") {
+    const it = drill.items[drill.i];
+    const said = it.pair[it.target];
+    const other = it.pair[it.target === "a" ? "b" : "a"];
+    const opts = shuffle([said, other]);
+    body.innerHTML = `
+      <button class="bigplay" id="playQ">▶ اسمع تاني</button>
+      <p class="qprompt">أنهي كلمة سمعتها؟</p>
+      <div class="options">${opts.map(o => `<button class="opt en" data-opt="${o}">${o}</button>`).join("")}</div>
+      <div class="fb hidden"></div>`;
+    $("#playQ").addEventListener("click", () => speak(said, 0.85));
+    body.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
+      if (drill.locked) return;
+      drill.locked = true;
+      const pick = b.dataset.opt;
+      const ok = pick === said;
+      body.querySelectorAll("[data-opt]").forEach(x => {
+        if (x.dataset.opt === said) x.classList.add("right");
+        else if (x === b) x.classList.add("wrong");
+      });
+      const f = body.querySelector(".fb");
+      if (ok) { drill.score++; setFb(f, "ok", "✅ صح."); }
+      else {
+        drill.wrong.push(it);
+        setFb(f, "bad", `❌ اللي اتقال كانت <b class="en">${said}</b>. ${FIXES[it.pair.g] || ""}`);
+      }
+      updateScorebar();
+      $("#nextBtn").classList.remove("hidden");
+    }));
+    speak(said, 0.85);
+  }
+
+  if (drill.mode === "stress") {
+    const w = drill.items[drill.i];
+    body.innerHTML = `
+      <button class="bigplay" id="playQ">▶ اسمع الكلمة</button>
+      <p class="qprompt">دوس على المقطع اللي وقع عليه الضغط</p>
+      <div class="sylrow">${w.syl.map((s, i) => `<button class="sylbtn en" data-syl="${i}">${s}</button>`).join("")}</div>
+      <div class="meaning" style="text-align:center">${w.ar}</div>
+      <div class="fb hidden"></div>`;
+    $("#playQ").addEventListener("click", () => speak(w.en, 0.85));
+    body.querySelectorAll("[data-syl]").forEach(b => b.addEventListener("click", () => {
+      if (drill.locked) return;
+      drill.locked = true;
+      const ok = +b.dataset.syl === w.st;
+      body.querySelectorAll("[data-syl]").forEach(x => {
+        if (+x.dataset.syl === w.st) x.classList.add("right");
+        else if (x === b) x.classList.add("wrong");
+      });
+      const f = body.querySelector(".fb");
+      if (ok) { drill.score++; setFb(f, "ok", `✅ صح — <b class="en">${w.en}</b> فيها الضغط على <b class="en">${w.syl[w.st]}</b>.`); }
+      else { drill.wrong.push(w); setFb(f, "bad", `❌ الضغط على <b class="en">${w.syl[w.st]}</b> في <b class="en">${w.en}</b>.`); }
+      updateScorebar();
+      $("#nextBtn").classList.remove("hidden");
+    }));
+    speak(w.en, 0.85);
+  }
+}
+
+$("#nextBtn").addEventListener("click", nextQuestion);
+$$(".mode").forEach(b => b.addEventListener("click", () => startDrill(b.dataset.mode)));
+$("#retryWrongBtn").addEventListener("click", () => {
+  const pool = drill.mode === "pair" ? null : drill.wrong.slice();
+  drill.mode = drill.mode;
+  drill.items = drill.mode === "pair" ? drill.wrong.slice() : drill.wrong.slice();
+  drill.i = 0; drill.score = 0; drill.wrong = []; drill.locked = false;
+  $("#result").classList.add("hidden");
+  $("#quiz").classList.remove("hidden");
+  renderQuestion();
+});
+$("#restartBtn").addEventListener("click", () => startDrill(drill.mode));
+$("#backHomeBtn").addEventListener("click", () => {
+  $("#result").classList.add("hidden");
+  $("#quiz").classList.add("hidden");
+  $("#drillHome").classList.remove("hidden");
+});
+
+/* ============ فيديوهات ============ */
+function renderVideos() {
+  const box = $("#videosList");
+  if (typeof VIDEOS === "undefined" || !VIDEOS.length) { box.innerHTML = ""; return; }
+  const groups = {};
+  VIDEOS.forEach(v => { (groups[v.group] = groups[v.group] || []).push(v); });
+  box.innerHTML = Object.entries(groups).map(([g, list]) => `
+    <h3 class="vidgroup">${g}</h3>
+    ${list.map(v => `
+      <article class="vidcard" data-id="${v.id}">
+        <div class="vidframe" data-embed="${v.id}">
+          <img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="">
+          <div class="playicon">▶</div>
+        </div>
+        <div class="vidbody">
+          <p class="vidtitle">${v.title}</p>
+          <p class="vidnote">${v.note}</p>
+          <div class="vidmeta">${v.channel} · دوس على الصورة تشغّل الفيديو جوه التطبيق</div>
+        </div>
+      </article>`).join("")}
+  `).join("");
+}
+
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-embed]");
+  if (!f || f.querySelector("iframe")) return;
+  const id = f.dataset.embed;
+  f.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1"
+    title="فيديو" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+});
+
+/* ============ تشغيل ============ */
+renderSounds();
+renderChips();
+renderWords();
+renderRef("");
+renderVideos();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
