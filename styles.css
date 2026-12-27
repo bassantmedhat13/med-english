@@ -404,3 +404,6 @@ h1,h2,h3{letter-spacing:-.2px}
 [data-theme="dark"] .achip{background:#1b2622;border-color:var(--line);color:var(--ink)}
 [data-theme="dark"] .hwhy,[data-theme="dark"] .lblock{background:#1b2622;border-color:var(--line)}
 [data-theme="dark"] .wordchip{background:#1b2622;color:var(--ink)}
+.pgo{background:#fff !important;color:#0a4f44 !important}
+[data-theme="dark"] .pgo{background:#f2f7f5 !important;color:#0a4f44 !important}
+.herobtn{color:#fff}
