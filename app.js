@@ -352,7 +352,7 @@ function britIPA(ipa) {
 function ipaHTML(w) {
   const uk = britIPA(w.ipa || "");
   if (!w.ipa) return '<div class="ipa">—</div>';
-  if (uk === w.ipa) return `${ipaHTML(w)}`;
+  if (uk === w.ipa) return `<div class="ipa">${w.ipa}</div>`;
   return `<div class="ipa"><span class="us">${w.ipa}</span><span class="uk">بريطاني ${uk}</span></div>`;
 }
 function exHTML(w) {
