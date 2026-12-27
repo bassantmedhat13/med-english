@@ -115,6 +115,7 @@ function renderLesson() {
 
   $("#lessonFinish").addEventListener("click", () => {
     markLesson(l.id);
+    renderPlan();
     const next = nextLesson();
     if (next) openLesson(next.id); else { showView("lessons"); renderLessons(); renderPlan(); }
   });
