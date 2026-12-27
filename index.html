@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -46,7 +46,7 @@
       <button id="pathPrev" class="ghost">السابق</button>
       <button id="pathNext" class="primary">التالي</button>
     </div>
-    <p class="pathlinks"><button class="linkbtn" data-goto="phrases">عبارات العيادة</button> · <button class="linkbtn" data-goto="videos">فيديوهات</button> · <button class="linkbtn" data-goto="sounds">جدول كل الأصوات</button></p>
+    <p class="pathlinks"><button class="linkbtn" data-goto="phrases">عبارات العيادة</button> · <button class="linkbtn" data-goto="videos">فيديوهات</button> · <button class="linkbtn" data-goto="parts">أجزاء الكلمة</button> · <button class="linkbtn" data-goto="sounds">جدول كل الأصوات</button></p>
   </section>
 
   <!-- ================= نطق أي كلمة ================= -->
@@ -133,6 +133,15 @@
     </div>
   </section>
 
+  <!-- ================= أجزاء الكلمة ================= -->
+  <section id="view-parts" class="view hidden">
+    <p class="lead">أجزاء الكلمة الطبية: اللواحق والبادئات، معناها، ونطقها، وإزاي الضغط بيتحرك لما تتضاف.</p>
+    <h3 class="chartgroup">اللواحق</h3>
+    <div id="suffixList"></div>
+    <h3 class="chartgroup">البادئات</h3>
+    <div id="prefixList"></div>
+  </section>
+
   <!-- ================= فيديوهات ================= -->
   <section id="view-videos" class="view hidden">
     <p class="lead">فيديوهات مختارة بتشرح نفس اللي التطبيق بيشرحه: الأصوات، والضغط، ونطق المصطلحات الطبية. الفيديو بيشتغل جوه التطبيق.</p>
@@ -155,11 +164,11 @@
   <button class="tab" data-view="lookup"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>أي كلمة</span></button>
 </nav>
 
-<script src="data.js?v=13"></script>
-<script src="phonemes.js?v=13"></script>
-<script src="words-extra.js?v=13"></script>
-<script src="everyday.js?v=13"></script>
-<script src="phonwords.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="phonemes.js?v=14"></script>
+<script src="words-extra.js?v=14"></script>
+<script src="everyday.js?v=14"></script>
+<script src="phonwords.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

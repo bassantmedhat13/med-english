@@ -125,7 +125,7 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
@@ -724,6 +724,23 @@ function runSearch(q) {
   $("#searchCount").textContent = `${arNum(phs.length + wds.length + phs2.length)} نتيجة`;
 }
 
+
+/* ============ أجزاء الكلمة ============ */
+function renderParts() {
+  if (typeof PARTS === "undefined") return;
+  const row = x => `<div class="refrow">
+      <button class="playbtn small" data-say="${x.ex[0]}">▶</button>
+      <div class="reftext">
+        <div class="refen en">${x.p} <span class="refipa">${x.ipa}</span></div>
+        <div class="refar">${x.ar}</div>
+        <div class="refar" style="color:#8a9a94;font-size:13px">${x.rule}</div>
+        <div class="refar" style="margin-top:4px">${x.ex.map(e => `<button class="wordchip" data-say="${e}"><span class="dot">▶</span><span class="en">${e}</span></button>`).join(" ")}</div>
+      </div>
+    </div>`;
+  $("#suffixList").innerHTML = PARTS.filter(x => x.t === "suffix").map(row).join("");
+  $("#prefixList").innerHTML = PARTS.filter(x => x.t === "prefix").map(row).join("");
+}
+
 /* ============ فيديوهات ============ */
 function renderVideos() {
   const box = $("#videosList");
@@ -758,6 +775,7 @@ document.addEventListener("click", e => {
 
 /* ============ تشغيل ============ */
 renderPath();
+renderParts();
 renderChart();
 renderChips();
 renderWords();
