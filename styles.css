@@ -232,3 +232,15 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .sysimg svg{width:56px;height:56px}
 .systitle{font-size:14px;font-weight:800;text-align:center}
 .syscount{font-size:12px;color:var(--muted)}
+
+/* ---------- picture dictionary ---------- */
+.diagramwrap{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.05);margin-bottom:12px}
+.diagram svg{width:100%;height:auto;display:block}
+.hotspot{cursor:pointer}
+.hotspot circle{transition:transform .15s}
+.hotspot:hover circle{transform:scale(1.12)}
+.legend{display:grid;gap:6px;margin-bottom:10px}
+.legendrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;cursor:pointer;text-align:right;color:var(--ink)}
+.legnum{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.legen{font-weight:700;font-size:15px}
+.legar{font-size:13px;color:var(--muted);margin-inline-start:auto}

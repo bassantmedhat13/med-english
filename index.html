@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 
@@ -167,6 +167,17 @@
     <div id="connectedList"></div>
   </section>
 
+  <!-- ================= قاموس الصورة ================= -->
+  <section id="view-system" class="view hidden">
+    <p class="lead" id="systemTitle"></p>
+    <div class="diagramwrap">
+      <div id="systemSvg" class="diagram"></div>
+    </div>
+    <div id="systemParts" class="legend"></div>
+    <div id="systemTerm"></div>
+    <button id="systemWordsBtn" class="primary">شوف كل كلمات الجهاز ده</button>
+  </section>
+
   <!-- ================= الحروف الساكتة ================= -->
   <section id="view-silent" class="view hidden">
     <p class="lead">حروف مكتوبة ومش بتتنطق. كل واحد فيه القاعدة، أمثلة، وكلمة طبية.</p>
@@ -200,16 +211,17 @@
   <button class="tab" data-view="lookup"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>أي كلمة</span></button>
 </nav>
 
-<script src="data.js?v=22"></script>
-<script src="phonemes.js?v=22"></script>
-<script src="words-extra.js?v=22"></script>
-<script src="everyday.js?v=22"></script>
-<script src="phonwords.js?v=22"></script>
-<script src="words3.js?v=22"></script>
-<script src="connected.js?v=22"></script>
-<script src="systems.js?v=22"></script>
-<script src="silent.js?v=22"></script>
-<script src="parts.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="data.js?v=23"></script>
+<script src="phonemes.js?v=23"></script>
+<script src="words-extra.js?v=23"></script>
+<script src="everyday.js?v=23"></script>
+<script src="phonwords.js?v=23"></script>
+<script src="words3.js?v=23"></script>
+<script src="hotspots.js?v=23"></script>
+<script src="connected.js?v=23"></script>
+<script src="systems.js?v=23"></script>
+<script src="silent.js?v=23"></script>
+<script src="parts.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

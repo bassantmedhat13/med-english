@@ -125,7 +125,7 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "connected", "progress", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
@@ -785,10 +785,7 @@ function renderSystems() {
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-sys]");
   if (!c) return;
-  const k = c.dataset.sys;
-  sysFilter = (sysFilter === k) ? null : k;
-  renderSystems();
-  if (sysFilter) { wordFilter = "all"; renderChips(); showView("words"); renderWords(); }
+  openSystem(c.dataset.sys);
 });
 
 
@@ -803,6 +800,61 @@ function renderConnected() {
       <div class="note">${c.tip}</div>
     </article>`).join("");
 }
+
+
+/* ============ قاموس الصورة ============ */
+let currentSys = null;
+
+function openSystem(k) {
+  currentSys = k;
+  const info = SYS_INFO.find(s => s.k === k);
+  const parts = (typeof HOTSPOTS !== "undefined" && HOTSPOTS[k]) || [];
+  $("#systemTitle").textContent = info ? info.ar : "";
+  const svg = (typeof SYS_SVG !== "undefined" && SYS_SVG[k]) || "";
+  const dots = parts.map((p, i) => `
+    <g class="hotspot" data-part="${i}" tabindex="0">
+      <circle cx="${p.x}" cy="${p.y}" r="4.6" fill="#0e6b5c" stroke="#fff" stroke-width="1.2"/>
+      <text x="${p.x}" y="${p.y + 1.8}" text-anchor="middle" font-size="4.4" fill="#fff" font-family="sans-serif">${i + 1}</text>
+    </g>`).join("");
+  $("#systemSvg").innerHTML = svg.replace("</svg>", dots + "</svg>");
+  $("#systemParts").innerHTML = parts.map((p, i) => `
+    <button class="legendrow" data-part="${i}">
+      <span class="legnum">${arNum(i + 1)}</span>
+      <span class="legen en">${p.en}</span>
+      <span class="legar">${p.ar}</span>
+    </button>`).join("");
+  $("#systemTerm").innerHTML = `<p class="count">دوس على أي رقم في الرسمة أو على الاسم في القايمة.</p>`;
+  showView("system");
+  $$("#systemParts [data-part], #systemSvg [data-part]").forEach(el => {
+    el.addEventListener("click", () => showPart(+el.dataset.part));
+  });
+}
+
+function showPart(i) {
+  const p = HOTSPOTS[currentSys][i];
+  if (!p) return;
+  $("#systemTerm").innerHTML = `
+    <article class="wcard">
+      <div class="wrow">
+        <button class="playbtn" id="partPlay">▶</button>
+        <div class="wbody">
+          <div class="wordline"><span class="word en">${p.en}</span></div>
+          <div class="ipa">${p.ipa}</div>
+          <div class="syl">${p.syl.map((s, j) => j === p.st ? `<b>${s}</b>` : s).join("·")}</div>
+          <div class="meaning">${p.ar}</div>
+        </div>
+      </div>
+    </article>`;
+  $("#partPlay").addEventListener("click", () => speak(p.en, 0.88));
+  speak(p.en, 0.88);
+}
+
+$("#systemWordsBtn").addEventListener("click", () => {
+  if (!currentSys) return;
+  sysFilter = currentSys;
+  wordFilter = "all";
+  renderSystems(); renderChips(); showView("words"); renderWords();
+});
 
 /* ============ الحروف الساكتة ============ */
 function renderSilent() {
