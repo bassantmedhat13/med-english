@@ -375,8 +375,12 @@ function renderQuestion() {
       <div class="fb hidden"></div>`;
     $("#playQ").addEventListener("click", () => speak(w.en, 0.88));
     const mic = body.querySelector("[data-mic2]");
+    let marked = false;
     mic.addEventListener("click", () => handleSayIt(mic, w.en, w.g, ok => {
-      if (ok === null) return;
+      if (ok === null || marked) return;
+      marked = true;
+      mic.disabled = true;
+      mic.style.opacity = ".55";
       if (ok) drill.score++; else drill.wrong.push(w);
       updateScorebar();
       $("#nextBtn").classList.remove("hidden");
