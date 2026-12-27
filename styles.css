@@ -335,3 +335,53 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .rsay{background:#eef5f2;border:0;border-radius:8px;padding:2px 6px;margin-inline-start:6px}
 .rsent{direction:ltr;text-align:left}
 .rsent .rsay{direction:ltr}
+
+/* ===== نظام تصميم موحّد ===== */
+:root{
+  --ink:#1d2b26; --ink2:#5c6b64; --ink3:#8a968f;
+  --bg:#f6f2e9; --card:#ffffff; --line:#e7ddca;
+  --accent:#0e6b5c; --accent2:#128a72; --warm:#b4652a;
+  --r:16px; --sp:12px;
+  --fs-h1:24px; --fs-h2:20px; --fs-h3:16px; --fs-body:15px; --fs-small:12.5px;
+}
+[data-theme="dark"]{
+  --ink:#eaf1ee; --ink2:#a9b8b2; --ink3:#7e8d87;
+  --bg:#0f1613; --card:#17211d; --line:#26332e;
+  --accent:#3fbfa3; --accent2:#2f9e88; --warm:#e0a35f;
+}
+body{background:var(--bg);color:var(--ink)}
+.card,.wcard,.hardcard,.acard,.ipacard,.rsent,.placecard{background:var(--card);border-color:var(--line);color:var(--ink)}
+h1,h2,h3{letter-spacing:-.2px}
+.lead{color:var(--ink2)}
+.meaning,.count,.muted,.ex,.hmeaning,.dlgnote,.hardtop .count{color:var(--ink2)}
+.word,.hword,.ipasym,.ltitle{color:var(--ink)}
+.themebtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:4px 8px;font-size:15px;margin-inline-start:auto}
+/* الهيرو */
+.hero{background:linear-gradient(150deg,var(--accent),var(--accent2));color:#fff;border-radius:22px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 10px 24px rgba(14,107,92,.22)}
+.hero-done{background:linear-gradient(150deg,#2f7d63,#3f9e7d)}
+.hero-top{display:flex;justify-content:space-between;font-size:var(--fs-small);opacity:.9}
+.hero-title{font-size:var(--fs-h1);margin:6px 0 2px;color:#fff}
+.hero-sub{font-size:var(--fs-small);opacity:.9;margin:0 0 12px}
+.planrows{display:flex;flex-direction:column;gap:8px}
+.planrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:12px;padding:9px 10px}
+.pn{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px}
+.pt{flex:1;font-size:14px}
+.pgo{background:#fff;color:var(--accent);border:0;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.pgo[disabled]{opacity:.45}
+.herobtn{width:100%;margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;padding:11px;font-size:14px}
+/* الدروس */
+.lessonrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:14px;padding:12px;margin-bottom:9px}
+.lessonrow.done{border-right-color:#3fbfa3;opacity:.75}
+.lnum{width:28px;height:28px;border-radius:9px;background:#eef5f2;color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700}
+[data-theme="dark"] .lnum{background:#1d2a26}
+.lbody{flex:1;display:flex;flex-direction:column}
+.lt{font-size:15px;font-weight:700;color:var(--ink)}
+.lp{font-size:12px;color:var(--ink3)}
+.lgo{color:var(--ink3);font-size:20px}
+.ltitle{font-size:var(--fs-h1);margin:4px 0 2px}
+.lpat{color:var(--accent);font-size:14px;margin-bottom:10px}
+.lblock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.lblock p{margin:6px 0 0;font-size:var(--fs-body);line-height:1.7;color:var(--ink)}
+.lwarn{border-right:4px solid var(--warm)}
+.lq{margin-bottom:10px}
+.lfinish{width:100%;margin-top:6px}
