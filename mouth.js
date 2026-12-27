@@ -63,14 +63,19 @@ function mouthSVG(sym) {
   const nasal = d.nasal
     ? '<path d="M40 22 q6 -12 16 -14" stroke="#6aa6d8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 4"/><text x="57" y="12" font-size="7" fill="#6aa6d8" font-family="sans-serif">أنف</text>'
     : "";
-  return `<svg viewBox="0 0 100 70" class="mouthsvg" role="img" aria-label="رسمة مقطع الفم">
+  return `<svg viewBox="0 0 100 76" class="mouthsvg" role="img" aria-label="رسمة مقطع الفم">
     <path d="M12 22 Q50 13 84 27" stroke="#8a5a3b" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M12 58 Q50 66 82 52" stroke="#c9a227" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-    <path d="M16 56 Q${hx} ${hy} ${tx} ${ty}" stroke="#d1748a" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M12 22 L12 58" stroke="#d9c7b0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M16 56 Q${hx} ${hy} ${tx} ${ty}" stroke="#d1748a" stroke-width="9" fill="none" stroke-linecap="round"/>
     <rect x="79" y="24" width="5" height="5" rx="1" fill="#fff" stroke="#8a5a3b" stroke-width="1.2"/>
     <rect x="79" y="47" width="5" height="5" rx="1" fill="#fff" stroke="#8a5a3b" stroke-width="1.2"/>
     ${lipPath}${voiceMarks}${nasal}
     <circle cx="${mx}" cy="${my}" r="4.6" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+    <text x="46" y="8" text-anchor="middle" font-size="6.6" fill="#9a8b78" font-family="sans-serif">سقف البق</text>
+    <text x="9" y="14" text-anchor="middle" font-size="6.6" fill="#9a8b78" font-family="sans-serif">الزور</text>
+    <text x="30" y="73" text-anchor="middle" font-size="6.6" fill="#9a8b78" font-family="sans-serif">اللسان</text>
+    <text x="96" y="40" text-anchor="end" font-size="6.6" fill="#9a8b78" font-family="sans-serif">الشفايف</text>
   </svg>`;
 }
 
