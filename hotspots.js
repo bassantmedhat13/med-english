@@ -8,11 +8,11 @@ const HOTSPOTS = {
     { k: "artery", x: 46, y: 13, en: "artery", ipa: "/ˈɑːrtəri/", syl: ["ar","ter","y"], st: 0, ar: "شريان" }
   ],
   lungs: [
-    { k: "trachea", x: 32, y: 12, en: "trachea", ipa: "/ˈtreɪkiə/", syl: ["tra","che","a"], st: 0, ar: "القصبة الهوائية" },
-    { k: "bronchus", x: 32, y: 24, en: "bronchus", ipa: "/ˈbrɑːŋkəs/", syl: ["bron","chus"], st: 0, ar: "شعبة هوائية" },
-    { k: "lung", x: 18, y: 38, en: "lung", ipa: "/lʌŋ/", syl: ["lung"], st: 0, ar: "رئة" },
-    { k: "alveoli", x: 46, y: 38, en: "alveoli", ipa: "/ælˈviːəlaɪ/", syl: ["al","ve","o","li"], st: 1, ar: "الحويصلات الهوائية" },
-    { k: "diaphragm", x: 32, y: 52, en: "diaphragm", ipa: "/ˈdaɪəfræm/", syl: ["di","a","phragm"], st: 0, ar: "الحجاب الحاجز" }
+    { k: "trachea", x: 32, y: 13, en: "trachea", ipa: "/ˈtreɪkiə/", syl: ["tra","che","a"], st: 0, ar: "القصبة الهوائية" },
+    { k: "bronchus", x: 24, y: 28, en: "bronchus", ipa: "/ˈbrɑːŋkəs/", syl: ["bron","chus"], st: 0, ar: "شعبة هوائية" },
+    { k: "lung", x: 18, y: 44, en: "lung", ipa: "/lʌŋ/", syl: ["lung"], st: 0, ar: "رئة" },
+    { k: "alveoli", x: 46, y: 44, en: "alveoli", ipa: "/ælˈviːəlaɪ/", syl: ["al","ve","o","li"], st: 1, ar: "الحويصلات الهوائية" },
+    { k: "diaphragm", x: 32, y: 57, en: "diaphragm", ipa: "/ˈdaɪəfræm/", syl: ["di","a","phragm"], st: 0, ar: "الحجاب الحاجز" }
   ],
   stomach: [
     { k: "esophagus", x: 28, y: 12, en: "esophagus", ipa: "/ɪˈsɑːfəɡəs/", syl: ["e","soph","a","gus"], st: 1, ar: "المريء" },
@@ -28,10 +28,10 @@ const HOTSPOTS = {
     { k: "portal vein", x: 18, y: 40, en: "portal vein", ipa: "/ˈpɔːrtəl veɪn/", syl: ["por","tal","vein"], st: 0, ar: "الوريد البابي" }
   ],
   kidney: [
-    { k: "kidney", x: 24, y: 26, en: "kidney", ipa: "/ˈkɪdni/", syl: ["kid","ney"], st: 0, ar: "الكلية" },
-    { k: "ureter", x: 36, y: 34, en: "ureter", ipa: "/ˈjʊrɪtər/", syl: ["u","re","ter"], st: 0, ar: "الحالب" },
-    { k: "bladder", x: 38, y: 50, en: "bladder", ipa: "/ˈblædər/", syl: ["blad","der"], st: 0, ar: "المثانة" },
-    { k: "urethra", x: 38, y: 60, en: "urethra", ipa: "/jʊˈriːθrə/", syl: ["u","re","thra"], st: 1, ar: "الإحليل" }
+    { k: "kidney", x: 22, y: 30, en: "kidney", ipa: "/ˈkɪdni/", syl: ["kid","ney"], st: 0, ar: "الكلية" },
+    { k: "ureter", x: 43, y: 45, en: "ureter", ipa: "/ˈjʊrɪtər/", syl: ["u","re","ter"], st: 0, ar: "الحالب" },
+    { k: "bladder", x: 43, y: 53, en: "bladder", ipa: "/ˈblædər/", syl: ["blad","der"], st: 0, ar: "المثانة" },
+    { k: "urethra", x: 43, y: 60, en: "urethra", ipa: "/jʊˈriːθrə/", syl: ["u","re","thra"], st: 1, ar: "الإحليل" }
   ],
   brain: [
     { k: "cerebrum", x: 32, y: 22, en: "cerebrum", ipa: "/səˈriːbrəm/", syl: ["cer","e","brum"], st: 1, ar: "المخ الكبير" },
