@@ -262,3 +262,18 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .placecard button{margin:0;white-space:nowrap;padding:10px 16px}
 .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .optgrid .sylbtn{width:100%;font-size:20px;padding:12px 6px}
+
+/* الشرح + البريطاني */
+.ex{font-size:12.5px;color:#7d6e5d;margin-top:3px;line-height:1.5}
+.ipa .uk{color:#8a7a68;font-size:12px;margin-inline-start:8px}
+.ipa .us{color:#1d3b34}
+/* حوارات */
+.dlg{margin-bottom:14px}
+.dlgnote{font-size:13px;color:#6f6152;margin:2px 0 10px}
+.dlgline{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #eee3d2;direction:ltr}
+.dlgline:last-child{border-bottom:0}
+.dlgwho{font-size:11px;color:#8a7a68;min-width:42px;text-align:right;direction:rtl}
+.dlgsay{background:#eef5f2;border:0;border-radius:9px;padding:3px 7px;font-size:13px;cursor:pointer}
+.dlgtext{font-size:15px;line-height:1.6;color:#243b36}
+.dlgtext b{color:#0e6b5c}
+.dlgline.p .dlgtext{color:#4a4038}

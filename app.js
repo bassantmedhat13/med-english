@@ -125,12 +125,13 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place", "dialogues"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
   if (name !== "search") lastView = name;
   if (name === "progress") renderProgress();
+  if (name === "dialogues") renderDialogues();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
@@ -225,9 +226,10 @@ function renderPath() {
           <div class="wbody">
             <div class="wordline"><span class="word en">${w.en}</span>
               <button class="star ${isFav(w.en) ? "on" : ""}" data-fav="${w.en}" aria-label="مفضلة">${isFav(w.en) ? "★" : "☆"}</button></div>
-            <div class="ipa">${w.ipa}</div>
+            ${ipaHTML(w)}
             <div class="syl">${syllHTML(w)}</div>
             <div class="meaning">${w.ar}</div>
+            ${exHTML(w)}
           </div>
         </div>
       </div>`).join("")}
@@ -335,6 +337,27 @@ function renderChips() {
   }));
 }
 
+/* الإنجليزية البريطانية: قواعد ثابتة للفروق مع الأمريكي */
+function britIPA(ipa) {
+  if (!ipa) return "";
+  let s = ipa
+    .replace(/oʊ/g, "əʊ")
+    .replace(/ɜːr/g, "ɜː").replace(/ɑːr/g, "ɑː").replace(/ɔːr/g, "ɔː")
+    .replace(/ɪr/g, "ɪə").replace(/er/g, "eə").replace(/ʊr/g, "ʊə")
+    .replace(/ər/g, "ə");
+  s = s.replace(/r(?=[^aeiouɑɒæʌəɜɪʊeɔo]|$)/g, "");
+  return s;
+}
+function ipaHTML(w) {
+  const uk = britIPA(w.ipa || "");
+  if (!w.ipa) return '<div class="ipa">—</div>';
+  if (uk === w.ipa) return `${ipaHTML(w)}`;
+  return `<div class="ipa"><span class="us">${w.ipa}</span><span class="uk">بريطاني ${uk}</span></div>`;
+}
+function exHTML(w) {
+  return w.ex ? `<div class="ex">${w.ex}</div>` : "";
+}
+
 function syllHTML(w) {
   return w.syl.map((s, i) => i === w.st ? `<b>${s}</b>` : s).join("·");
 }
@@ -357,7 +380,7 @@ function renderWords() {
           <div class="wordline">
             <span class="word en">${w.en}</span>
           </div>
-          <div class="ipa">${w.ipa}</div>
+          ${ipaHTML(w)}
           <div class="syl">${syllHTML(w)}</div>
           <div class="meaning">${w.ar}</div>
         </div>
@@ -661,7 +684,7 @@ function renderQuestion() {
       <button class="bigplay" id="playQ">▶ اسمع الكلمة</button>
       <div style="text-align:center;margin-top:16px">
         <div class="word en" style="font-size:26px">${w.en}</div>
-        <div class="ipa">${w.ipa}</div>
+        ${ipaHTML(w)}
         <div class="syl" style="font-size:19px">${syllHTML(w)}</div>
         <div class="meaning">${w.ar}</div>
       </div>
@@ -823,6 +846,27 @@ function renderConnected() {
 }
 
 
+/* ============ حوارات العيادة ============ */
+function renderDialogues() {
+  if (typeof DIALOGUES === "undefined") return;
+  const box = $("#dialogueList");
+  if (!box) return;
+  const who = { d: "دكتور", p: "مريض", n: "زميل" };
+  box.innerHTML = DIALOGUES.map((dl, i) => `
+    <article class="card dlg">
+      <h3>${arNum(i + 1)}. ${dl.t}</h3>
+      <p class="dlgnote">${dl.note}</p>
+      ${dl.lines.map(l => {
+        const plain = l.en.replace(/\*/g, "");
+        return `<div class="dlgline ${l.s}">
+          <span class="dlgwho">${who[l.s] || ""}</span>
+          <button class="dlgsay" data-say="${plain}" aria-label="اسمع">🔈</button>
+          <span class="dlgtext en">${l.en.replace(/\*([^*]+)\*/g, "<b>$1</b>")}</span>
+        </div>`;
+      }).join("")}
+    </article>`).join("");
+}
+
 /* ============ قاموس الصورة ============ */
 let currentSys = null;
 
@@ -940,7 +984,7 @@ function renderFlash() {
     <div class="flashcard" id="flashCard">
       <div class="flashword en">${w.en}</div>
       <div class="flashhint">${flashOpen ? "" : "دوس على الكارت تشوف النطق والمعنى"}</div>
-      ${flashOpen ? `<div class="ipa">${w.ipa}</div><div class="syl">${syllHTML(w)}</div><div class="meaning">${w.ar}</div>` : ""}
+      ${flashOpen ? `${ipaHTML(w)}<div class="syl">${syllHTML(w)}</div><div class="meaning">${w.ar}</div>` : ""}
     </div>
     <div class="pathnav">
       <button class="ghost" id="flashPrev">السابق</button>
