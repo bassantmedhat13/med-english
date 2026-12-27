@@ -139,7 +139,7 @@ function renderSounds() {
   box.innerHTML = SOUNDS.map(s => {
     const words = s.words.map(w => `<button class="wordchip" data-say="${w}"><span class="dot">▶</span><span class="en">${w}</span></button>`).join("");
     return `<article class="card">
-      <div class="sound-head"><h3 class="en">${s.title}</h3></div>
+      <div class="sound-head"><h3>${s.title}</h3></div>
       <span class="tag">${s.tag}</span>
       <span class="lbl">إزاي بيتعمل في بقك</span>
       <p>${s.how}</p>
@@ -181,7 +181,6 @@ function renderWords() {
         <div class="wbody">
           <div class="wordline">
             <span class="word en">${w.en}</span>
-            <button class="slow" data-say="${w.en}" data-rate="0.6">🐢 بطيء</button>
           </div>
           <div class="ipa">${w.ipa}</div>
           <div class="syl">${syllHTML(w)}</div>
@@ -190,6 +189,7 @@ function renderWords() {
       </div>
       <div class="actions">
         <button class="mic" data-mic="${w.en}">🎤 قولها</button>
+        <button class="slow" data-say="${w.en}" data-rate="0.6" aria-label="اسمعها ببطء">بطيء</button>
       </div>
       <div class="fb hidden"></div>
     </article>`).join("");
