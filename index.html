@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 
@@ -56,7 +56,7 @@
     </div>
     <h3 class="chartgroup">أجهزة الجسم</h3>
     <div class="sysstrip" id="sysStrip"></div>
-    <p class="pathlinks"><button class="linkbtn" data-goto="phrases">عبارات العيادة</button> · <button class="linkbtn" data-goto="dialogues">حوارات العيادة</button> · <button class="linkbtn" data-goto="videos">فيديوهات</button> · <button class="linkbtn" data-goto="parts">أجزاء الكلمة</button> · <button class="linkbtn" data-goto="systems">أجهزة الجسم</button> · <button class="linkbtn" data-goto="silent">الحروف الساكتة</button> · <button class="linkbtn" data-goto="connected">الكلام المتصل</button> · <button class="linkbtn" data-goto="progress">تقدمي</button> · <button class="linkbtn" data-goto="sounds">جدول كل الأصوات</button></p>
+    <p class="pathlinks"><button class="linkbtn" data-goto="phrases">عبارات العيادة</button> · <button class="linkbtn" data-goto="dialogues">حوارات العيادة</button> · <button class="linkbtn" data-goto="videos">فيديوهات</button> · <button class="linkbtn" data-goto="parts">أجزاء الكلمة</button> · <button class="linkbtn" data-goto="systems">أجهزة الجسم</button> · <button class="linkbtn" data-goto="silent">الحروف الساكتة</button> · <button class="linkbtn" data-goto="connected">الكلام المتصل</button> · <button class="linkbtn" data-goto="progress">تقدمي</button> · <button class="linkbtn" data-goto="sounds">جدول كل الأصوات</button> · <button class="linkbtn" data-goto="alphabet">الأبجدية</button> · <button class="linkbtn" data-goto="phonics">الفونيكس</button> · <button class="linkbtn" data-goto="ipa">كل الأصوات</button> · <button class="linkbtn" data-goto="analyze">تحليل كلمة</button> · <button class="linkbtn" data-goto="reader">قارئ النص</button></p>
   </section>
 
   <!-- ================= نطق أي كلمة ================= -->
@@ -251,6 +251,47 @@
     <div id="hardRepeat" class="hidden"></div>
   </section>
 
+  <section id="view-alphabet" class="view hidden">
+    <p class="lead">الحرف واسمه وصوته. دوس على أي حاجة تسمعها.</p>
+    <div id="alphaList"></div>
+  </section>
+
+  <section id="view-phonics" class="view hidden">
+    <p class="lead">قواعد القراءة: المتحركات، والدايجرافت، والفرق بين الأمريكي والبريطاني، والاستثناءات.</p>
+    <div id="phonicsList"></div>
+  </section>
+
+  <section id="view-ipa" class="view hidden">
+    <p class="lead">كل الأصوات: أمريكي وبريطاني، مجهور ومهموس، ومعاها رسمة البق.</p>
+    <div id="ipaTable"></div>
+  </section>
+
+  <section id="view-analyze" class="view hidden">
+    <p class="lead">اكتب أي كلمة: النطق بالاثنين، تقسيم المقاطع، الضغط، الحروف الساكتة، وقاعدة القراءة اللي شغالة فيها.</p>
+    <form id="analyzeForm" class="lookupform" autocomplete="off">
+      <input id="analyzeInput" type="search" dir="ltr" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type any word…">
+      <button type="submit" class="primary" style="margin-top:0">حلّل</button>
+    </form>
+    <div id="analyzeOut"></div>
+  </section>
+
+  <section id="view-reader" class="view hidden">
+    <p class="lead">الصق فقرة واقرأها معايا كلمة بكلمة. دوس على أي كلمة تسمعها لوحدها.</p>
+    <textarea id="readerInput" rows="5" dir="ltr" lang="en" placeholder="Paste a paragraph here…"></textarea>
+    <div class="hardtop">
+      <button id="readerGo" class="primary">اقرأ</button>
+      <label class="ratelabel">السرعة <input id="readerRate" type="range" min="0.6" max="1.1" step="0.05" value="0.9"></label>
+    </div>
+    <div id="readerWork" class="hidden">
+      <div class="hardtop">
+        <button id="readerPrev" class="ghost">السطر اللي فات</button>
+        <button id="readerPlayAll" class="primary">اقرأ الباقي</button>
+        <button id="readerNext" class="ghost">السطر اللي بعده</button>
+      </div>
+      <div id="readerText"></div>
+    </div>
+  </section>
+
 <nav class="tabbar">
   <button class="tab active" data-view="path"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span>المسار</span></button>
   <button class="tab" data-view="sounds"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8 8 0 0 1 0 12"/></svg></span><span>الأصوات</span></button>
@@ -259,33 +300,36 @@
   <button class="tab" data-view="lookup"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>أي كلمة</span></button>
 </nav>
 
-<script src="data.js?v=46"></script>
-<script src="phonemes.js?v=46"></script>
-<script src="words-extra.js?v=46"></script>
-<script src="everyday.js?v=46"></script>
-<script src="phonwords.js?v=46"></script>
-<script src="words3.js?v=46"></script>
-<script src="words4.js?v=46"></script>
-<script src="words5.js?v=46"></script>
-<script src="words6.js?v=46"></script>
-<script src="videos2.js?v=46"></script>
-<script src="videos3.js?v=46"></script>
-<script src="words7.js?v=46"></script>
-<script src="words8.js?v=46"></script>
-<script src="words9.js?v=46"></script>
-<script src="words10.js?v=46"></script>
-<script src="words11.js?v=46"></script>
-<script src="dialogues.js?v=46"></script>
-<script src="hard.js?v=46"></script>
-<script src="words12.js?v=46"></script>
-<script src="explanations.js?v=46"></script>
-<script src="words13.js?v=46"></script>
-<script src="mouth.js?v=46"></script>
-<script src="hotspots.js?v=46"></script>
-<script src="connected.js?v=46"></script>
-<script src="systems.js?v=46"></script>
-<script src="silent.js?v=46"></script>
-<script src="parts.js?v=46"></script>
-<script src="app.js?v=46"></script>
+<script src="data.js?v=47"></script>
+<script src="phonemes.js?v=47"></script>
+<script src="words-extra.js?v=47"></script>
+<script src="everyday.js?v=47"></script>
+<script src="phonwords.js?v=47"></script>
+<script src="words3.js?v=47"></script>
+<script src="words4.js?v=47"></script>
+<script src="words5.js?v=47"></script>
+<script src="words6.js?v=47"></script>
+<script src="videos2.js?v=47"></script>
+<script src="videos3.js?v=47"></script>
+<script src="words7.js?v=47"></script>
+<script src="words8.js?v=47"></script>
+<script src="words9.js?v=47"></script>
+<script src="words10.js?v=47"></script>
+<script src="words11.js?v=47"></script>
+<script src="dialogues.js?v=47"></script>
+<script src="alphabet.js?v=47"></script>
+<script src="phonics.js?v=47"></script>
+<script src="stage1.js?v=47"></script>
+<script src="hard.js?v=47"></script>
+<script src="words12.js?v=47"></script>
+<script src="explanations.js?v=47"></script>
+<script src="words13.js?v=47"></script>
+<script src="mouth.js?v=47"></script>
+<script src="hotspots.js?v=47"></script>
+<script src="connected.js?v=47"></script>
+<script src="systems.js?v=47"></script>
+<script src="silent.js?v=47"></script>
+<script src="parts.js?v=47"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>

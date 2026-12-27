@@ -126,7 +126,7 @@ async function recordClip(seconds) {
 
 /* ============ التبويبات ============ */
 var lastView = "path";
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place", "dialogues", "hard"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place", "dialogues", "hard", "alphabet", "phonics", "ipa", "analyze", "reader"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
@@ -134,6 +134,9 @@ function showView(name) {
   if (name === "progress") renderProgress();
   if (name === "dialogues") renderDialogues();
   if (name === "hard") renderHard();
+  if (name === "alphabet") renderAlphabet();
+  if (name === "phonics") renderPhonics();
+  if (name === "ipa") renderIPATable();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });

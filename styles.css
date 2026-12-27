@@ -301,3 +301,35 @@ main{max-width:620px;margin:0 auto;padding:14px 14px 108px}
 .repeatcard{text-align:center}
 .hchunks{direction:ltr;justify-content:flex-start}
 .hchunk{direction:ltr}
+
+/* الأبجدية */
+.acard{display:flex;gap:12px;background:#fff;border:1px solid #ece1cf;border-radius:16px;padding:12px;margin-bottom:10px}
+.abig{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;background:#eef5f2;border-radius:12px;padding:6px}
+.abig .en{font-size:26px;font-weight:700;color:#0e6b5c;line-height:1.1}
+.abig .en.small{font-size:20px;color:#6aa695}
+.ainfo{flex:1;display:flex;flex-direction:column;gap:6px}
+.achip{background:#fbf7ef;border:1px solid #ece1cf;border-radius:10px;padding:7px 10px;font-size:13px;color:#3c3227;text-align:right}
+.achip b{color:#0e6b5c}
+.awords{display:flex;gap:6px;flex-wrap:wrap}
+.awar{color:#8a7a68;font-size:12px;margin-inline-start:4px}
+/* جدول الأصوات */
+.ipagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ipacard{background:#fff;border:1px solid #ece1cf;border-radius:14px;padding:10px}
+.ipatop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ipasym{font-size:20px;font-weight:700;color:#1d3b34}
+.vbadge{font-size:11px;padding:2px 6px;border-radius:7px}
+.vbadge.on{background:#e6f4ec;color:#1d7a4f}
+.vbadge.off{background:#f6ecec;color:#a05050}
+.mouthmini svg{width:100%;height:auto;max-height:88px;margin-top:6px}
+/* تحليل */
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.badge{font-size:11.5px;padding:4px 8px;border-radius:8px}
+.badge.ok{background:#e6f4ec;color:#1d7a4f}
+.badge.warn{background:#fdf3e3;color:#8a5a1c}
+/* قارئ */
+#readerInput{width:100%;border:1px solid #ece1cf;border-radius:14px;padding:10px;font-size:15px;margin-bottom:10px;background:#fff}
+.ratelabel{font-size:12.5px;color:#6f6152;display:flex;align-items:center;gap:6px}
+.rsent{padding:8px 10px;border-radius:12px;margin-bottom:8px;background:#fff;border:1px solid #ece1cf;line-height:2}
+.rsent.active{border-color:#0e6b5c;box-shadow:0 0 0 2px rgba(14,107,92,.12)}
+.rword{background:none;border:0;font-size:16px;color:#243b36;padding:1px 2px;direction:ltr}
+.rsay{background:#eef5f2;border:0;border-radius:8px;padding:2px 6px;margin-inline-start:6px}
