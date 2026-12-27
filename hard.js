@@ -41,12 +41,8 @@ function chunkWord(w) {
   const syl = w.syl.slice();
   const n = syl.length;
   if (n <= 3) return syl.slice();
-  let sizes;
-  if (n === 4) sizes = [1, 1, 2];
-  else if (n === 5) sizes = [2, 1, 2];
-  else if (n === 6) sizes = [2, 2, 2];
-  else if (n === 7) sizes = [2, 2, 3];
-  else sizes = [2, 2, n - 4];
+  const base = Math.floor(n / 3), rem = n % 3;
+  const sizes = [base + (rem > 0 ? 1 : 0), base + (rem > 1 ? 1 : 0), base];
   const out = []; let i = 0;
   sizes.forEach(k => { out.push(syl.slice(i, i + k).join("")); i += k; });
   if (i < n) out[out.length - 1] += syl.slice(i).join("");
@@ -91,8 +87,9 @@ function trapAdvice(w, chunks) {
   const t = info.trap;
   if (!t) return { text: "كلمة طويلة بس أصواتها كلها موجودة في العربي — المشكلة في الإيقاع بس.", idx: info.idx };
   const ph = (typeof PHONEMES !== "undefined") ? PHONEMES.find(p => p.s === t.sym) : null;
+  const how = ph ? ph.how : "";
   const fix = ph ? ph.fix : "";
-  return { text: `أصعب مقطع: ${arNum(info.idx + 1)} «${chunks[info.idx]}» — فيه ${t.sym}. ${fix}`, idx: info.idx };
+  return { text: `أصعب مقطع: ${arNum(info.idx + 1)} «${chunks[info.idx]}» — فيه ${t.sym}. ${how}${fix ? " خد بالك: " + fix : ""}`, idx: info.idx };
 }
 
 function hardCardHTML(w, score, i) {
