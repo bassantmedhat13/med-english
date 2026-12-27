@@ -184,7 +184,7 @@ document.addEventListener("click", e => {
 /* ============ الكلمات ============ */
 let wordFilter = "all";
 function renderChips() {
-  const groups = [["all", "الكل"], ...Object.entries(GROUP_LABELS)];
+  const groups = [["all", "الكل"], ...Object.entries(SYS_LABELS)];
   $("#groupChips").innerHTML = groups.map(([k, label]) =>
     `<button class="chip ${k === wordFilter ? "active" : ""}" data-g="${k}">${label}</button>`).join("");
   $$("#groupChips .chip").forEach(c => c.addEventListener("click", () => {
@@ -197,7 +197,8 @@ function syllHTML(w) {
 }
 
 function renderWords() {
-  const list = WORDS.filter(w => wordFilter === "all" || w.g === wordFilter);
+  const list = WORDS.filter(w => wordFilter === "all" || (w.sys || "general") === wordFilter);
+  $("#wordsCount").textContent = `${arNum(list.length)} كلمة`;
   $("#wordsList").innerHTML = list.map(w => `
     <article class="wcard" data-word="${w.en}">
       <div class="wrow">
