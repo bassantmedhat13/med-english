@@ -125,7 +125,7 @@ async function recordClip(seconds) {
 }
 
 /* ============ التبويبات ============ */
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search"];
+const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place"];
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
 function showView(name) {
