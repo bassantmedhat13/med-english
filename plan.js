@@ -130,8 +130,7 @@ function renderLesson() {
     const cur = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = cur;
     try { localStorage.setItem(KEY, cur); } catch (err) {}
-    const btn = document.getElementById("themeBtn");
-    if (btn) btn.textContent = cur === "dark" ? "☀️" : "🌙";
+
   });
 })();
 document.addEventListener("DOMContentLoaded", () => { if (typeof renderPlan === "function") renderPlan(); });

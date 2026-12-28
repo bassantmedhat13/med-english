@@ -565,3 +565,8 @@ h1,h2,h3{letter-spacing:-.2px}
 .btn-primary[disabled],.primary[disabled]{opacity:.45}
 .btn-ghost[disabled],.ghost[disabled]{opacity:.5}
 .pathlinks{margin:var(--s4) 0 0;font-size:12px;opacity:.75}
+.iconbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.iconbtn svg{display:block}
+.iconbtn .ic-sun{display:none}
+[data-theme="dark"] .iconbtn .ic-moon{display:none}
+[data-theme="dark"] .iconbtn .ic-sun{display:block}
