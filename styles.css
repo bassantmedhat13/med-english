@@ -557,3 +557,11 @@ h1,h2,h3{letter-spacing:-.2px}
 #systemWordsBtn{margin-top:var(--s2)}
 .hintbox{background:var(--tint);border-radius:var(--r-card);padding:var(--s3);font-size:var(--t-sm);color:var(--muted);margin-top:var(--s2)}
 .hintbox strong{color:var(--ink)}
+
+/* زر ثانوي داخل الهيرو: نص واضح، مش زرار تاني */
+.herobtn.alt{background:transparent;border:0;color:rgba(255,255,255,.92);font-weight:700;min-height:40px;font-size:14px;margin-top:2px;text-decoration:underline;text-underline-offset:3px}
+[data-theme="dark"] .herobtn.alt{background:transparent;color:rgba(255,255,255,.92)}
+.herobtn[disabled]{opacity:.45}
+.btn-primary[disabled],.primary[disabled]{opacity:.45}
+.btn-ghost[disabled],.ghost[disabled]{opacity:.5}
+.pathlinks{margin:var(--s4) 0 0;font-size:12px;opacity:.75}
