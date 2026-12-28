@@ -198,7 +198,13 @@ function showView(name) {
 
 $$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
 $("#crumbBack").addEventListener("click", () => {
-  showView(currentView === "search" ? lastView : (PARENT[currentView] || "home"));
+  if (currentView === "search") {
+    const si = $("#globalSearch"); if (si) si.value = "";
+    const sw = $("#searchWrap"); if (sw) sw.classList.add("hidden");
+    showView(lastView);
+    return;
+  }
+  showView(PARENT[currentView] || "home");
 });
 
 /* أرقام الأبواب — بتتحدّث من البيانات نفسها */
@@ -899,6 +905,7 @@ function runSearch(q) {
   const term = q.trim().toLowerCase();
   const view = $("#view-search");
   if (!term) { view.classList.add("hidden"); showView(lastView); return; }
+  currentView = "search";
   VIEWS.filter(v => v !== "search").forEach(v => { const el = $("#view-" + v); if (el) el.classList.add("hidden"); });
   view.classList.remove("hidden");
   const sec = SECTION[lastView] || "home";
