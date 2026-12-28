@@ -124,13 +124,61 @@ async function recordClip(seconds) {
   return new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" });
 }
 
-/* ============ التبويبات ============ */
-var lastView = "path";
-const VIEWS = ["path", "sounds", "words", "phrases", "drill", "videos", "lookup", "parts", "silent", "systems", "system", "connected", "progress", "search", "place", "dialogues", "hard", "alphabet", "phonics", "ipa", "analyze", "reader", "lessons", "lesson", "traps"];
+/* ============ التنقل ============ */
+var lastView = "home";
+var currentView = "home";
+const VIEWS = ["home", "path", "tools", "ref", "sounds", "words", "phrases", "drill", "videos", "lookup",
+  "parts", "silent", "systems", "system", "connected", "progress", "search", "place", "dialogues",
+  "hard", "alphabet", "phonics", "ipa", "analyze", "reader", "lessons", "lesson", "traps"];
+
+/* كل شاشة ليها أب واحد — الرجوع بيمشي عليه، فمفيش تاريخ معقّد */
+const PARENT = {
+  home: null, path: "home", drill: "home", tools: "home", ref: "home",
+  place: "path", progress: "path",
+  hard: "drill",
+  analyze: "tools", reader: "tools", lookup: "tools", videos: "tools",
+  sounds: "ref", ipa: "ref", alphabet: "ref", phonics: "ref", lessons: "ref", lesson: "lessons",
+  silent: "ref", connected: "ref", words: "ref", traps: "ref", parts: "ref",
+  phrases: "ref", dialogues: "ref", systems: "ref", system: "systems", search: null
+};
+/* القسم اللي بيضوي في الشريط السفلي */
+const SECTION = {
+  home: "home", path: "path", place: "path", progress: "path",
+  drill: "drill", hard: "drill",
+  tools: "home", analyze: "home", reader: "home", lookup: "home", videos: "home",
+  ref: "ref", sounds: "ref", ipa: "ref", alphabet: "ref", phonics: "ref", lessons: "ref",
+  lesson: "ref", silent: "ref", connected: "ref", words: "ref", traps: "ref", parts: "ref",
+  phrases: "ref", dialogues: "ref", systems: "ref", system: "ref"
+};
+const LABEL = {
+  home: "", path: "المسار", drill: "اختبريني", tools: "أدوات", ref: "مرجع",
+  place: "اختبار تحديد المستوى", progress: "تقدمي", hard: "الكلمات الصعبة",
+  analyze: "حلّلي أي كلمة", reader: "قارئ النص", lookup: "دوّري في القاموس", videos: "فيديوهات",
+  sounds: "كل الأصوات", ipa: "جدول IPA", alphabet: "الأبجدية", phonics: "قواعد الفونيكس",
+  lessons: "دروس الفونيكس", lesson: "درس", silent: "الحروف الساكتة", connected: "الكلام المتصل",
+  words: "كل الكلمات", traps: "المصايد", parts: "أجزاء الكلمة", phrases: "عبارات العيادة",
+  dialogues: "حوارات", systems: "أجهزة الجسم", system: "جهاز", search: "نتايج البحث"
+};
+
 if (typeof EVERYDAY !== "undefined") { WORDS.push(...EVERYDAY.map(w => ({ ...w, subj: "everyday" }))); }
 if (typeof PHON_WORDS !== "undefined") { WORDS.push(...PHON_WORDS.filter(w => !WORDS.some(x => x.en === w.en))); }
+
+function renderCrumb(name) {
+  const crumb = $("#crumb"), txt = $("#crumbText");
+  if (!crumb || !txt) return;
+  const p = PARENT[name];
+  if (!p) { crumb.classList.add("hidden"); return; }
+  crumb.classList.remove("hidden");
+  const pl = LABEL[p] || "";
+  txt.textContent = pl ? pl + " · " + (LABEL[name] || "") : (LABEL[name] || "");
+}
+
 function showView(name) {
+  if (VIEWS.indexOf(name) === -1) name = "home";
   if (name !== "search") lastView = name;
+  currentView = name;
+  if (name === "home") { if (typeof renderPlan === "function") renderPlan(); renderHomeSubs(); }
+  if (name === "ref") renderRefSubs();
   if (name === "progress") renderProgress();
   if (name === "dialogues") renderDialogues();
   if (name === "hard") renderHard();
@@ -139,12 +187,86 @@ function showView(name) {
   if (name === "ipa") renderIPATable();
   if (name === "lessons") renderLessons();
   if (name === "traps") renderTraps();
-  if (name === "path") renderPlan();
-  VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
-  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  if (name === "path") renderPath();
+  if (name === "place" && typeof startPlacement === "function") startPlacement();
+  VIEWS.forEach(v => { const el = $("#view-" + v); if (el) el.classList.toggle("hidden", v !== name); });
+  const sec = SECTION[name] || name;
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === sec));
+  renderCrumb(name);
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
+
 $$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+$("#crumbBack").addEventListener("click", () => {
+  showView(currentView === "search" ? lastView : (PARENT[currentView] || "home"));
+});
+
+/* أرقام الأبواب — بتتحدّث من البيانات نفسها */
+function renderHomeSubs() {
+  const steps = (typeof pathSteps === "function") ? pathSteps().length : 0;
+  const a = $("#doorPathSub");
+  if (a) a.textContent = steps ? arNum(steps) + " خطوة بالترتيب · من /b/ لـ /ʊə/" : "الكورس كامل، صوت ورا صوت";
+  let hn = 0;
+  if (typeof hardList === "function") { try { hn = hardList(40).length; } catch (e) {} }
+  const b = $("#doorDrillSub");
+  if (b) b.textContent = hn ? "٥ تمارين وامتحانات · " + arNum(hn) + " كلمة صعبة" : "تمارين، امتحانات، والكلمات الصعبة";
+  const h = $("#hardSub");
+  if (h && hn) h.textContent = arNum(hn) + " كلمة · ٣ مقاطع لكل كلمة · اسمع وقول معايا";
+  let again = $("#tourAgain");
+  if (!again) {
+    const home = $("#view-home");
+    if (home) {
+      again = document.createElement("p");
+      again.className = "pathlinks";
+      again.style.marginTop = "18px";
+      again.innerHTML = '<button class="linkbtn" id="tourAgain">شوفي الجولة تاني</button>';
+      home.appendChild(again);
+      again.addEventListener("click", startTour);
+    }
+  }
+}
+
+function renderRefSubs() {
+  const set = (id, txt) => { const el = $("#" + id); if (el) el.textContent = txt; };
+  if (typeof PHONEMES !== "undefined") set("refSoundsSub", arNum(PHONEMES.length) + " صوت · رسمة البق وكل كلمة فيها الصوت");
+  if (typeof PHONICS !== "undefined") set("refPhonicsSub", arNum(PHONICS.length) + " قاعدة قراءة، بالأمثلة والاستثناءات");
+  if (typeof LESSONS !== "undefined") {
+    const nx = (typeof nextLesson === "function") ? nextLesson() : null;
+    set("refLessonsSub", arNum(LESSONS.length) + " درس" + (nx ? " · الجاي: " + nx.t : " · خلصتيهم كلهم"));
+  }
+  set("refWordsSub", arNum(WORDS.length) + " كلمة بالنطق والتقطيع والمعنى");
+  if (typeof TRAPS !== "undefined") {
+    const n = TRAPS.reduce((a, g) => a + g.words.length, 0);
+    set("refTrapsSub", arNum(TRAPS.length) + " فخ · " + arNum(n) + " كلمة من كورسك");
+  }
+  if (typeof SYS_INFO !== "undefined") set("refSystemsSub", arNum(SYS_INFO.length) + " جهاز برسمة وكلماته");
+}
+
+/* ============ جولة أول مرة ============ */
+const TOUR = [
+  { v: "home", t: "ده بيتك", d: "فوق خطة النهاردة: درس واحد، ومراجعة، وزرار واحد تبدأي بيه. مش محتاجة تختاري حاجة." },
+  { v: "path", t: "المسار", d: "الكورس كامل بالترتيب، صوت ورا صوت، من /b/ لآخر صوت." },
+  { v: "drill", t: "اختبريني", d: "تمارين وامتحانات، وأصعب الكلمات في مكان واحد." },
+  { v: "tools", t: "أدوات", d: "أي كلمة مش في المكتبة، وقارئ بيقرا معاكِ فقرة كلمة كلمة." },
+  { v: "ref", t: "مرجع", d: "الأصوات والقواعد والمصايد. ترجعي له وقت الحاجة، مش لازم بالترتيب." }
+];
+let tourI = 0;
+function paintTour() {
+  const s = TOUR[tourI];
+  showView(s.v);
+  $("#tourStep").textContent = arNum(tourI + 1) + " من " + arNum(TOUR.length);
+  $("#tourTitle").textContent = s.t;
+  $("#tourText").textContent = s.d;
+  $("#tourNext").textContent = tourI === TOUR.length - 1 ? "يلا نبدأ" : "التالي";
+}
+function startTour() { tourI = 0; $("#tour").classList.remove("hidden"); paintTour(); }
+function endTour() {
+  $("#tour").classList.add("hidden");
+  try { localStorage.setItem("natoq.tour", "1"); } catch (e) {}
+  showView("home");
+}
+$("#tourNext").addEventListener("click", () => { if (tourI < TOUR.length - 1) { tourI++; paintTour(); } else endTour(); });
+$("#tourSkip").addEventListener("click", endTour);
 
 
 /* ============ المسار ============ */
@@ -724,7 +846,7 @@ function renderQuestion() {
 }
 
 $("#nextBtn").addEventListener("click", nextQuestion);
-$$(".mode").forEach(b => b.addEventListener("click", () => startDrill(b.dataset.mode)));
+$$("#drillHome [data-mode]").forEach(b => b.addEventListener("click", () => startDrill(b.dataset.mode)));
 $("#retryWrongBtn").addEventListener("click", () => {
   const pool = drill.mode === "pair" ? null : drill.wrong.slice();
   drill.mode = drill.mode;
@@ -777,9 +899,12 @@ function runSearch(q) {
   const term = q.trim().toLowerCase();
   const view = $("#view-search");
   if (!term) { view.classList.add("hidden"); showView(lastView); return; }
-  VIEWS.filter(v => v !== "search").forEach(v => $("#view-" + v).classList.add("hidden"));
+  VIEWS.filter(v => v !== "search").forEach(v => { const el = $("#view-" + v); if (el) el.classList.add("hidden"); });
   view.classList.remove("hidden");
-  $$(".tab").forEach(t => t.classList.remove("active"));
+  const sec = SECTION[lastView] || "home";
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === sec));
+  const crumb = $("#crumb"), ct = $("#crumbText");
+  if (crumb && ct) { crumb.classList.remove("hidden"); ct.textContent = (LABEL[lastView] || "الرئيسية") + " · نتايج البحث"; }
 
   const phs = (typeof PHONEMES !== "undefined" ? PHONEMES : []).filter(p =>
     p.s.includes(term) || p.say.toLowerCase().includes(term) ||
@@ -1085,6 +1210,8 @@ renderChips();
 renderWords();
 renderPhrases();
 renderVideos();
+showView("home");
+try { if (!localStorage.getItem("natoq.tour")) setTimeout(startTour, 700); } catch (e) {}
 
 
 document.addEventListener("click", e => {
@@ -1253,7 +1380,6 @@ function startPlacement() {
   place.i = 0; place.score = 0; place.items = buildPlaceItems();
   $("#placeResult").classList.add("hidden");
   $("#placeQuiz").classList.remove("hidden");
-  showView("place");
   window.scrollTo(0, 0);
   renderPlaceQ();
 }
@@ -1263,7 +1389,6 @@ $("#pNext").addEventListener("click", () => {
   if (place.i >= place.items.length) return finishPlacement();
   renderPlaceQ();
 });
-$("#placeStart").addEventListener("click", startPlacement);
 $("#placeAgain").addEventListener("click", startPlacement);
 $("#placeGo").addEventListener("click", () => {
   pathState.i = place.start;

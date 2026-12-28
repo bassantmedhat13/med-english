@@ -11,30 +11,73 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="styles.css?v=56">
 </head>
 <body>
 
 <header class="appbar">
   <div class="appbar-row">
-    <div>
+    <div class="appbar-id">
       <h1>إنجليزي طبي</h1>
       <p class="sub">نطق لطلبة الطب · الصوت أمريكي</p>
     </div>
-    <button id="themeBtn" class="themebtn" aria-label="الوضع الليلي">🌙</button>
-    <button id="searchToggle" class="searchbtn" aria-label="بحث">🔍</button>
+    <button id="themeBtn" class="iconbtn" aria-label="الوضع الليلي">🌙</button>
+    <button id="searchToggle" class="iconbtn" aria-label="بحث">🔍</button>
   </div>
   <div id="searchWrap" class="searchwrap hidden">
     <input id="globalSearch" type="search" placeholder="دوّر على صوت، كلمة، أو عبارة…" autocomplete="off">
   </div>
 </header>
 
+<div id="crumb" class="crumb hidden">
+  <button id="crumbBack" class="crumb-back" aria-label="رجوع">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <span id="crumbText" class="crumb-text"></span>
+</div>
+
 <div id="voiceWarn" class="warn hidden" role="status"></div>
 
 <main>
 
+  <!-- ================= الرئيسية ================= -->
+  <section id="view-home" class="view">
+    <div id="planHero"></div>
+
+    <div class="doors">
+      <button class="door" data-goto="path">
+        <span class="door-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V7a3 3 0 0 1 3-3h3l2 3h5a3 3 0 0 1 3 3v9.5"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span>
+        <span class="door-body">
+          <span class="door-t">المسار</span>
+          <span class="door-s" id="doorPathSub">الكورس كامل، صوت ورا صوت</span>
+        </span>
+        <span class="door-go">›</span>
+      </button>
+
+      <button class="door" data-goto="drill">
+        <span class="door-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="door-body">
+          <span class="door-t">اختبريني</span>
+          <span class="door-s" id="doorDrillSub">تمارين، امتحانات، والكلمات الصعبة</span>
+        </span>
+        <span class="door-go">›</span>
+      </button>
+    </div>
+
+    <div class="doors-two">
+      <button class="door small" data-goto="tools">
+        <span class="door-t">أدوات</span>
+        <span class="door-s">أي كلمة · قارئ نص · فيديو</span>
+      </button>
+      <button class="door small" data-goto="ref">
+        <span class="door-t">مرجع</span>
+        <span class="door-s">الأصوات · القواعد · المصايد</span>
+      </button>
+    </div>
+  </section>
+
   <!-- ================= المسار ================= -->
-  <section id="view-path" class="view">
+  <section id="view-path" class="view hidden">
     <div class="pathbar">
       <div class="pathbar-top">
         <span id="pathCount">خطوة ١ من ٤٤</span>
@@ -42,93 +85,56 @@
       </div>
       <div class="progress"><div id="pathFill"></div></div>
     </div>
-    <div id="planHero"></div>
-    <button class="frontcard" data-goto="hard">
-      <span class="frontcard-t">الكلمات الصعبة</span>
-      <span class="frontcard-s">أصعب ٤٠ كلمة · ٣ مقاطع لكل كلمة · اسمع وقول معايا</span>
-    </button>
-    <div class="placecard">
-      <div class="placecard-txt"><strong>اختبار تحديد المستوى</strong><span>١٥ سؤال يوريكي تبدأي من أنهي خطوة في المسار.</span></div>
-      <button id="placeStart" class="primary">ابدأ</button>
-    </div>
     <div id="pathBody"></div>
     <div class="pathnav">
-      <button id="pathPrev" class="ghost">السابق</button>
-      <button id="pathNext" class="primary">التالي</button>
+      <button id="pathPrev" class="btn-ghost">السابق</button>
+      <button id="pathNext" class="btn-primary">التالي</button>
     </div>
-    <h3 class="chartgroup">أجهزة الجسم</h3>
-    <div class="sysstrip" id="sysStrip"></div>
-    <p class="pathlinks"><button class="linkbtn" data-goto="phrases">عبارات العيادة</button> · <button class="linkbtn" data-goto="dialogues">حوارات العيادة</button> · <button class="linkbtn" data-goto="videos">فيديوهات</button> · <button class="linkbtn" data-goto="parts">أجزاء الكلمة</button> · <button class="linkbtn" data-goto="systems">أجهزة الجسم</button> · <button class="linkbtn" data-goto="silent">الحروف الساكتة</button> · <button class="linkbtn" data-goto="connected">الكلام المتصل</button> · <button class="linkbtn" data-goto="progress">تقدمي</button> · <button class="linkbtn" data-goto="traps">المصايد</button> · <button class="linkbtn" data-goto="sounds">جدول كل الأصوات</button> · <button class="linkbtn" data-goto="alphabet">الأبجدية</button> · <button class="linkbtn" data-goto="phonics">الفونيكس</button> · <button class="linkbtn" data-goto="ipa">كل الأصوات</button> · <button class="linkbtn" data-goto="analyze">تحليل كلمة</button> · <button class="linkbtn" data-goto="reader">قارئ النص</button></p>
-  </section>
-
-  <!-- ================= نطق أي كلمة ================= -->
-  <section id="view-lookup" class="view hidden">
-    <p class="lead">اكتب أو الصق أي كلمة إنجليزية — مش لازم تكون في المكتبة.</p>
-    <form id="lookupForm" class="lookupform" autocomplete="off">
-      <input id="lookupInput" type="search" dir="ltr" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type any word…">
-      <button type="submit" class="primary" style="margin-top:0">دوّر</button>
-    </form>
-    <div id="lookupResult"></div>
-    <p class="count" id="lookupHint">بيانات النطق من قاموس مجاني مفتوح (dictionaryapi.dev). الكلمات اللي بتدوّر عليها بتتخزن على الموبايل، فبترجع فوراً تاني.</p>
-  </section>
-
-  <!-- ================= الأصوات ================= -->
-  <section id="view-sounds" class="view hidden">
-    <p class="lead">كل أصوات الإنجليزي: ٢٤ ساكن و٢٠ مصوّت. كل صوت فيه إزاي بيتعمل في بقك، أقرب صوت عربي، الغلطة اللي بنعملها، وكلمات. دوس على أي صوت تفتحه.</p>
-    <div id="chartList"></div>
-  </section>
-
-  <!-- ================= الكلمات ================= -->
-  <section id="view-words" class="view hidden">
-    <p class="lead">دوس على الزرار الكبير تسمع الكلمة، شوف تقطيعها والضغط واقع فين، وبعدين <b>قولها</b> وتسمع نفسك.</p>
-    <div id="modeChips" class="chips"></div>
-    <div id="groupChips" class="chips"></div>
-    <p id="wordsCount" class="count"></p>
-    <div id="wordsList"></div>
-    <div id="flashWrap" class="hidden"></div>
-    <div id="addWrap" class="hidden">
-      <form id="addForm" class="addform">
-        <input id="addEn" dir="ltr" placeholder="الكلمة بالإنجليزي" required>
-        <input id="addAr" placeholder="المعنى بالعربي" required>
-        <input id="addIpa" dir="ltr" placeholder="النطق (اختياري) مثال: /ˈnef.rɒn/">
-        <input id="addSyl" dir="ltr" placeholder="تقطيع (اختياري) مثال: neph-ron">
-        <button type="submit" class="primary">ضيف الكلمة</button>
-      </form>
-      <p class="count">الكلمات اللي تضيفها بتتخزن على الموبايل وبتدخل التمارين.</p>
-      <div id="myWordsList"></div>
+    <h3 class="sechead">كمان في المسار</h3>
+    <div class="list">
+      <button class="row" data-goto="place">
+        <span class="row-body"><span class="row-t">اختبار تحديد المستوى</span><span class="row-s">١٥ سؤال يوريكي تبدأي من أنهي خطوة</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="progress">
+        <span class="row-body"><span class="row-t">تقدمي</span><span class="row-s">الخطوات اللي خلصتيها، والكلمات اللي حفظتيها</span></span>
+        <span class="row-go">›</span>
+      </button>
     </div>
   </section>
 
-  <!-- ================= عبارات ================= -->
-  <section id="view-phrases" class="view hidden">
-    <p class="lead">جُمل بتتقال في العيادة والمستشفى. الكلمة اللي بحروف كبيرة هي اللي واخدة الضغط — دوس تسمع الجملة، وبعدين كرّرها بنفس الإيقاع.</p>
-    <div id="phrasesList"></div>
-  </section>
-
-  <!-- ================= تدريب ================= -->
+  <!-- ================= اختبريني ================= -->
   <section id="view-drill" class="view hidden">
     <div id="drillHome">
-      <p class="lead">تمارين على النطق، وكلمات طبية وإنجليزي يومي مع بعض.</p>
-      <button class="mode" data-mode="exam">
-        <span class="mode-title">امتحان بالوقت</span>
-        <span class="mode-sub">١٢ سؤال في ٩٠ ثانية ← نتيجة ← مراجعة كل غلطة</span>
-      </button>
-      <button class="mode" data-mode="full">
-        <span class="mode-title">امتحان شامل</span>
-        <span class="mode-sub">٢٥ سؤال من كل الكلمات، مش من خطوة واحدة ← ٥ دقايق ← مراجعة</span>
-      </button>
-      <button class="mode" data-mode="repeat">
-        <span class="mode-title">اسمع وكرر</span>
-        <span class="mode-sub">تسمع كلمة ← تقولها ← التطبيق يقولك اتعرّف عليها ولا لأ</span>
-      </button>
-      <button class="mode" data-mode="pair">
-        <span class="mode-title">فرّق بين الصوتين</span>
-        <span class="mode-sub">تسمع كلمة من زوج متشابه <span class="en">(vein / feign)</span> ← تختار اللي سمعته</span>
-      </button>
-      <button class="mode" data-mode="stress">
-        <span class="mode-title">المقطع المشدّد</span>
-        <span class="mode-sub">تسمع كلمة طويلة ← تدوس على المقطع اللي وقع عليه الضغط</span>
-      </button>
+      <div class="list">
+        <button class="row" data-goto="hard">
+          <span class="row-body"><span class="row-t">الكلمات الصعبة</span><span class="row-s" id="hardSub">أصعب الكلمات · ٣ مقاطع لكل كلمة · اسمع وقول معايا</span></span>
+          <span class="row-go">›</span>
+        </button>
+      </div>
+      <h3 class="sechead">اختاري تمرين</h3>
+      <div class="list">
+        <button class="row" data-mode="exam">
+          <span class="row-body"><span class="row-t">امتحان بالوقت</span><span class="row-s">١٢ سؤال في ٩٠ ثانية ← نتيجة ← مراجعة كل غلطة</span></span>
+          <span class="row-go">›</span>
+        </button>
+        <button class="row" data-mode="full">
+          <span class="row-body"><span class="row-t">امتحان شامل</span><span class="row-s">٢٥ سؤال من كل الكلمات، مش من خطوة واحدة ← ٥ دقايق ← مراجعة</span></span>
+          <span class="row-go">›</span>
+        </button>
+        <button class="row" data-mode="repeat">
+          <span class="row-body"><span class="row-t">اسمع وكرر</span><span class="row-s">تسمع كلمة ← تقولها ← التطبيق يقولك اتعرّف عليها ولا لأ</span></span>
+          <span class="row-go">›</span>
+        </button>
+        <button class="row" data-mode="pair">
+          <span class="row-body"><span class="row-t">فرّق بين الصوتين</span><span class="row-s">تسمع كلمة من زوج متشابه (vein / feign) ← تختار اللي سمعته</span></span>
+          <span class="row-go">›</span>
+        </button>
+        <button class="row" data-mode="stress">
+          <span class="row-body"><span class="row-t">المقطع المشدّد</span><span class="row-s">تسمع كلمة طويلة ← تدوس على المقطع اللي وقع عليه الضغط</span></span>
+          <span class="row-go">›</span>
+        </button>
+      </div>
       <div class="hintbox">
         <strong>محتاج صوت؟</strong> التمارين بتستخدم صوت الموبايل. لو مفيش صوت إنجليزي متسطّب، الرسالة اللي فوق هتقولك تعمل إيه.
       </div>
@@ -143,7 +149,7 @@
       <div class="qcard">
         <div id="qBody"></div>
         <div id="qFeedback" class="fb hidden"></div>
-        <button id="nextBtn" class="primary hidden">اللي بعده</button>
+        <button id="nextBtn" class="btn-primary hidden">اللي بعده</button>
       </div>
     </div>
 
@@ -151,23 +157,148 @@
       <div class="resultcard">
         <p id="resultScore" class="big"></p>
         <p id="resultMsg"></p>
-        <button id="retryWrongBtn" class="primary hidden">عيد اللي غلطت فيه</button>
-        <button id="restartBtn" class="ghost">جولة جديدة</button>
-        <button id="backHomeBtn" class="ghost">غيّر التمرين</button>
+        <button id="retryWrongBtn" class="btn-primary hidden">عيد اللي غلطت فيه</button>
+        <button id="restartBtn" class="btn-ghost">جولة جديدة</button>
+        <button id="backHomeBtn" class="btn-ghost">غيّر التمرين</button>
       </div>
       <div id="reviewWrap" class="hidden">
-        <h3 class="chartgroup">مراجعة الغلط</h3>
+        <h3 class="sechead">مراجعة الغلط</h3>
         <div id="reviewList"></div>
       </div>
     </div>
   </section>
 
+  <!-- ================= أدوات ================= -->
+  <section id="view-tools" class="view hidden">
+    <p class="lead">حاجات بتستخدميها وانتِ بتقراي أو بتسمعي، مش دروس.</p>
+    <div class="list">
+      <button class="row" data-goto="analyze">
+        <span class="row-body"><span class="row-t">حلّلي أي كلمة</span><span class="row-s">النطق بالاثنين، التقطيع، الضغط، الحروف الساكتة</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="reader">
+        <span class="row-body"><span class="row-t">قارئ النص</span><span class="row-s">الصقي فقرة واقريها معايا كلمة بكلمة</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="lookup">
+        <span class="row-body"><span class="row-t">دوّري في القاموس</span><span class="row-s">كلمة مش في المكتبة — هات النطق والمعنى من قاموس مفتوح</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="videos">
+        <span class="row-body"><span class="row-t">فيديوهات</span><span class="row-s">شرح مسجّل لنفس الحاجات اللي في التطبيق</span></span>
+        <span class="row-go">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= مرجع ================= -->
+  <section id="view-ref" class="view hidden">
+    <p class="lead">ترجعي له وقت ما تحتاجي حاجة معيّنة، مش لازم تقرأيه بالترتيب.</p>
+
+    <h3 class="sechead">الأصوات والقراءة</h3>
+    <div class="list">
+      <button class="row" data-goto="sounds">
+        <span class="row-body"><span class="row-t">كل الأصوات</span><span class="row-s" id="refSoundsSub">٢٤ ساكن و٢٠ مصوّت، ورسمة البق لكل واحد</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="ipa">
+        <span class="row-body"><span class="row-t">جدول IPA</span><span class="row-s">أمريكي وبريطاني جنب بعض، ومجهور ولا مهموس</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="alphabet">
+        <span class="row-body"><span class="row-t">الأبجدية</span><span class="row-s">اسم الحرف، صوته، وكلمة لكل حرف</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="phonics">
+        <span class="row-body"><span class="row-t">قواعد الفونيكس</span><span class="row-s" id="refPhonicsSub">القواعد اللي بتحدد الكلمة بتتقرأ إزاي</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="lessons">
+        <span class="row-body"><span class="row-t">دروس الفونيكس</span><span class="row-s" id="refLessonsSub">كل قاعدة كدرس كامل، بالترتيب</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="silent">
+        <span class="row-body"><span class="row-t">الحروف الساكتة</span><span class="row-s">حروف مكتوبة ومش بتتنطق، وقاعدتها</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="connected">
+        <span class="row-body"><span class="row-t">الكلام المتصل</span><span class="row-s">الجملة كوحدة واحدة، وإمتى الصوت بيطلع وينزل</span></span>
+        <span class="row-go">›</span>
+      </button>
+    </div>
+
+    <h3 class="sechead">الكلمات</h3>
+    <div class="list">
+      <button class="row" data-goto="words">
+        <span class="row-body"><span class="row-t">كل الكلمات</span><span class="row-s" id="refWordsSub">المكتبة كاملة، بالنطق والتقطيع والمعنى</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="traps">
+        <span class="row-body"><span class="row-t">المصايد</span><span class="row-s" id="refTrapsSub">كلمات كورسك متجمّعة بالفخ اللي بيتكرر</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="parts">
+        <span class="row-body"><span class="row-t">أجزاء الكلمة</span><span class="row-s">اللواحق والبادئات، معناها، وإزاي الضغط بيتحرك</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="phrases">
+        <span class="row-body"><span class="row-t">عبارات العيادة</span><span class="row-s">جُمل بتتقال في العيادة، والضغط واقع فين</span></span>
+        <span class="row-go">›</span>
+      </button>
+      <button class="row" data-goto="dialogues">
+        <span class="row-body"><span class="row-t">حوارات</span><span class="row-s">حوارات قصيرة من العيادة والعنبر</span></span>
+        <span class="row-go">›</span>
+      </button>
+    </div>
+
+    <h3 class="sechead">الجسم</h3>
+    <div class="list">
+      <button class="row" data-goto="systems">
+        <span class="row-body"><span class="row-t">أجهزة الجسم</span><span class="row-s" id="refSystemsSub">رسمة لكل جهاز وكلماته</span></span>
+        <span class="row-go">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= الأصوات ================= -->
+  <section id="view-sounds" class="view hidden">
+    <p class="lead">كل أصوات الإنجليزي: ٢٤ ساكن و٢٠ مصوّت. كل صوت فيه إزاي بيتعمل في بقك، أقرب صوت عربي، الغلطة اللي بنعملها، وكلمات. دوس على أي صوت تفتحه.</p>
+    <div id="chartList"></div>
+  </section>
+
+  <!-- ================= كل الكلمات ================= -->
+  <section id="view-words" class="view hidden">
+    <p class="lead">دوس على الزرار الكبير تسمع الكلمة، شوف تقطيعها والضغط واقع فين، وبعدين <b>قولها</b> وتسمع نفسك.</p>
+    <div id="modeChips" class="chips"></div>
+    <div id="groupChips" class="chips"></div>
+    <p id="wordsCount" class="count"></p>
+    <div id="wordsList"></div>
+    <div id="flashWrap" class="hidden"></div>
+    <div id="addWrap" class="hidden">
+      <form id="addForm" class="addform">
+        <input id="addEn" dir="ltr" placeholder="الكلمة بالإنجليزي" required>
+        <input id="addAr" placeholder="المعنى بالعربي" required>
+        <input id="addIpa" dir="ltr" placeholder="النطق (اختياري) مثال: /ˈnef.rɒn/">
+        <input id="addSyl" dir="ltr" placeholder="تقطيع (اختياري) مثال: neph-ron">
+        <button type="submit" class="btn-primary">ضيف الكلمة</button>
+      </form>
+      <p class="count">الكلمات اللي تضيفها بتتخزن على الموبايل وبتدخل التمارين.</p>
+      <div id="myWordsList"></div>
+    </div>
+  </section>
+
+  <!-- ================= عبارات ================= -->
+  <section id="view-phrases" class="view hidden">
+    <p class="lead">جُمل بتتقال في العيادة والمستشفى. الكلمة اللي بحروف كبيرة هي اللي واخدة الضغط — دوس تسمع الجملة، وبعدين كرّرها بنفس الإيقاع.</p>
+    <div id="phrasesList"></div>
+  </section>
+
   <!-- ================= أجزاء الكلمة ================= -->
   <section id="view-parts" class="view hidden">
     <p class="lead">أجزاء الكلمة الطبية: اللواحق والبادئات، معناها، ونطقها، وإزاي الضغط بيتحرك لما تتضاف.</p>
-    <h3 class="chartgroup">اللواحق</h3>
+    <h3 class="sechead">اللواحق</h3>
     <div id="suffixList"></div>
-    <h3 class="chartgroup">البادئات</h3>
+    <h3 class="sechead">البادئات</h3>
     <div id="prefixList"></div>
   </section>
 
@@ -191,7 +322,7 @@
     </div>
     <div id="systemParts" class="legend"></div>
     <div id="systemTerm"></div>
-    <button id="systemWordsBtn" class="primary">شوف كل كلمات الجهاز ده</button>
+    <button id="systemWordsBtn" class="btn-primary">شوف كل كلمات الجهاز ده</button>
   </section>
 
   <!-- ================= الحروف الساكتة ================= -->
@@ -217,140 +348,171 @@
     <div id="searchResults"></div>
   </section>
 
-</main>
-
+  <!-- ================= اختبار المستوى ================= -->
   <section id="view-place" class="view hidden">
     <div id="placeQuiz" class="hidden">
       <div class="quiztop"><span id="pProgress"></span><span id="pScore"></span></div>
       <div class="qcard">
         <div id="pBody"></div>
         <div id="pFb" class="fb hidden"></div>
-        <button id="pNext" class="primary hidden">اللي بعده</button>
+        <button id="pNext" class="btn-primary hidden">اللي بعده</button>
       </div>
     </div>
     <div id="placeResult" class="hidden">
       <div class="resultcard">
         <p id="placeScore" class="big"></p>
         <p id="placeMsg"></p>
-        <button id="placeGo" class="primary">ابدأ من هنا</button>
-        <button id="placeAgain" class="ghost">عيد الاختبار</button>
+        <button id="placeGo" class="btn-primary">ابدأ من هنا</button>
+        <button id="placeAgain" class="btn-ghost">عيد الاختبار</button>
       </div>
     </div>
   </section>
 
+  <!-- ================= حوارات ================= -->
   <section id="view-dialogues" class="view hidden">
     <p class="lead">حوارات قصيرة من العيادة والعنبر. الكلمة المشدّدة <b>بالعريض</b>، ودوس 🔈 تسمع السطر كامل.</p>
     <div id="dialogueList"></div>
   </section>
 
+  <!-- ================= الكلمات الصعبة ================= -->
   <section id="view-hard" class="view hidden">
     <p class="lead">أصعب الكلمات مرتبة بالمشقة الحقيقية على لسان عربي: الطول، مكان الضغط، عناقيد السواكن، الحروف الساكتة، ومصايد الأصوات.</p>
     <div class="hardtop">
       <span id="hardCount" class="count"></span>
-      <button id="hardStartRepeat" class="primary">تكرار ورايا — ١٠ كلمات</button>
+      <button id="hardStartRepeat" class="btn-primary inline">تكرار ورايا — ١٠ كلمات</button>
     </div>
     <div id="hardListWrap"><div id="hardList"></div></div>
     <div id="hardRepeat" class="hidden"></div>
   </section>
 
+  <!-- ================= الأبجدية ================= -->
   <section id="view-alphabet" class="view hidden">
     <p class="lead">الحرف واسمه وصوته. دوس على أي حاجة تسمعها.</p>
     <div id="alphaList"></div>
   </section>
 
+  <!-- ================= الفونيكس ================= -->
   <section id="view-phonics" class="view hidden">
     <p class="lead">قواعد القراءة: المتحركات، والدايجرافت، والفرق بين الأمريكي والبريطاني، والاستثناءات.</p>
     <div id="phonicsList"></div>
   </section>
 
+  <!-- ================= IPA ================= -->
   <section id="view-ipa" class="view hidden">
     <p class="lead">كل الأصوات: أمريكي وبريطاني، مجهور ومهموس، ومعاها رسمة البق.</p>
     <div id="ipaTable"></div>
   </section>
 
+  <!-- ================= تحليل كلمة ================= -->
   <section id="view-analyze" class="view hidden">
     <p class="lead">اكتب أي كلمة: النطق بالاثنين، تقسيم المقاطع، الضغط، الحروف الساكتة، وقاعدة القراءة اللي شغالة فيها.</p>
     <form id="analyzeForm" class="lookupform" autocomplete="off">
       <input id="analyzeInput" type="search" dir="ltr" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type any word…">
-      <button type="submit" class="primary" style="margin-top:0">حلّل</button>
+      <button type="submit" class="btn-primary inline">حلّل</button>
     </form>
     <div id="analyzeOut"></div>
   </section>
 
+  <!-- ================= قارئ النص ================= -->
   <section id="view-reader" class="view hidden">
     <p class="lead">الصق فقرة واقرأها معايا كلمة بكلمة. دوس على أي كلمة تسمعها لوحدها.</p>
     <textarea id="readerInput" rows="5" dir="ltr" lang="en" placeholder="Paste a paragraph here…"></textarea>
     <div class="hardtop">
-      <button id="readerGo" class="primary">اقرأ</button>
+      <button id="readerGo" class="btn-primary inline">اقرأ</button>
       <label class="ratelabel">السرعة <input id="readerRate" type="range" min="0.6" max="1.1" step="0.05" value="0.9"></label>
     </div>
     <div id="readerWork" class="hidden">
       <div class="hardtop">
-        <button id="readerPrev" class="ghost">السطر اللي فات</button>
-        <button id="readerPlayAll" class="primary">اقرأ الباقي</button>
-        <button id="readerNext" class="ghost">السطر اللي بعده</button>
+        <button id="readerPrev" class="btn-ghost inline">السطر اللي فات</button>
+        <button id="readerPlayAll" class="btn-primary inline">اقرأ الباقي</button>
+        <button id="readerNext" class="btn-ghost inline">السطر اللي بعده</button>
       </div>
       <div id="readerText"></div>
     </div>
   </section>
 
+  <!-- ================= الدروس ================= -->
   <section id="view-lessons" class="view hidden">
     <p class="lead">دروس الفونيكس بالترتيب. كل درس: القاعدة، ليه موجودة، أمثلة تسمعها، استثناءات، وتدريب لازم تجاوبه.</p>
     <div id="lessonList"></div>
   </section>
 
   <section id="view-lesson" class="view hidden">
-    <button class="linkbtn" data-goto="lessons" style="margin-bottom:10px">‹ كل الدروس</button>
     <div id="lessonBody"></div>
   </section>
 
+  <!-- ================= المصايد ================= -->
   <section id="view-traps" class="view hidden">
-    <p class="lead">كلمات كورسها الحقيقي، متجمّعة بالفخ اللي بيتكرر في كل محاضرة.</p>
+    <p class="lead">كلمات كورسك الحقيقي، متجمّعة بالفخ اللي بيتكرر في كل محاضرة.</p>
     <p class="count" id="trapsCount"></p>
     <div id="trapsList"></div>
   </section>
 
+  <!-- ================= أي كلمة (قاموس) ================= -->
+  <section id="view-lookup" class="view hidden">
+    <p class="lead">اكتب أو الصق أي كلمة إنجليزية — مش لازم تكون في المكتبة.</p>
+    <form id="lookupForm" class="lookupform" autocomplete="off">
+      <input id="lookupInput" type="search" dir="ltr" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type any word…">
+      <button type="submit" class="btn-primary inline">دوّر</button>
+    </form>
+    <div id="lookupResult"></div>
+    <p class="count" id="lookupHint">بيانات النطق من قاموس مجاني مفتوح (dictionaryapi.dev). الكلمات اللي بتدوّر عليها بتتخزن على الموبايل، فبترجع فوراً تاني.</p>
+  </section>
+
+</main>
+
 <nav class="tabbar">
-  <button class="tab active" data-view="path"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span>المسار</span></button>
-  <button class="tab" data-view="sounds"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8 8 0 0 1 0 12"/></svg></span><span>الأصوات</span></button>
-  <button class="tab" data-view="words"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span><span>الكلمات</span></button>
-  <button class="tab" data-view="drill"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span><span>تدريب</span></button>
-  <button class="tab" data-view="lookup"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>أي كلمة</span></button>
+  <button class="tab active" data-view="home"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span>الرئيسية</span></button>
+  <button class="tab" data-view="path"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V7a3 3 0 0 1 3-3h3l2 3h5a3 3 0 0 1 3 3v9.5"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span><span>المسار</span></button>
+  <button class="tab" data-view="drill"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span><span>اختبريني</span></button>
+  <button class="tab" data-view="ref"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span><span>مرجع</span></button>
 </nav>
 
-<script src="data.js?v=55"></script>
-<script src="phonemes.js?v=55"></script>
-<script src="words-extra.js?v=55"></script>
-<script src="everyday.js?v=55"></script>
-<script src="phonwords.js?v=55"></script>
-<script src="words3.js?v=55"></script>
-<script src="words4.js?v=55"></script>
-<script src="words5.js?v=55"></script>
-<script src="words6.js?v=55"></script>
-<script src="videos2.js?v=55"></script>
-<script src="videos3.js?v=55"></script>
-<script src="words7.js?v=55"></script>
-<script src="words8.js?v=55"></script>
-<script src="words9.js?v=55"></script>
-<script src="words10.js?v=55"></script>
-<script src="words11.js?v=55"></script>
-<script src="dialogues.js?v=55"></script>
-<script src="alphabet.js?v=55"></script>
-<script src="phonics.js?v=55"></script>
-<script src="traps.js?v=55"></script>
-<script src="lessons.js?v=55"></script>
-<script src="plan.js?v=55"></script>
-<script src="stage1.js?v=55"></script>
-<script src="hard.js?v=55"></script>
-<script src="words12.js?v=55"></script>
-<script src="explanations.js?v=55"></script>
-<script src="words13.js?v=55"></script>
-<script src="mouth.js?v=55"></script>
-<script src="hotspots.js?v=55"></script>
-<script src="connected.js?v=55"></script>
-<script src="systems.js?v=55"></script>
-<script src="silent.js?v=55"></script>
-<script src="parts.js?v=55"></script>
-<script src="app.js?v=55"></script>
+<div id="tour" class="tour hidden" role="dialog" aria-label="جولة تعريفية">
+  <div class="tour-card">
+    <p class="tour-step" id="tourStep">١ من ٥</p>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-btns">
+      <button id="tourSkip" class="btn-ghost">تخطي</button>
+      <button id="tourNext" class="btn-primary">التالي</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=56"></script>
+<script src="phonemes.js?v=56"></script>
+<script src="words-extra.js?v=56"></script>
+<script src="everyday.js?v=56"></script>
+<script src="phonwords.js?v=56"></script>
+<script src="words3.js?v=56"></script>
+<script src="words4.js?v=56"></script>
+<script src="words5.js?v=56"></script>
+<script src="words6.js?v=56"></script>
+<script src="videos2.js?v=56"></script>
+<script src="videos3.js?v=56"></script>
+<script src="words7.js?v=56"></script>
+<script src="words8.js?v=56"></script>
+<script src="words9.js?v=56"></script>
+<script src="words10.js?v=56"></script>
+<script src="words11.js?v=56"></script>
+<script src="dialogues.js?v=56"></script>
+<script src="alphabet.js?v=56"></script>
+<script src="phonics.js?v=56"></script>
+<script src="traps.js?v=56"></script>
+<script src="lessons.js?v=56"></script>
+<script src="plan.js?v=56"></script>
+<script src="stage1.js?v=56"></script>
+<script src="hard.js?v=56"></script>
+<script src="words12.js?v=56"></script>
+<script src="explanations.js?v=56"></script>
+<script src="words13.js?v=56"></script>
+<script src="mouth.js?v=56"></script>
+<script src="hotspots.js?v=56"></script>
+<script src="connected.js?v=56"></script>
+<script src="systems.js?v=56"></script>
+<script src="silent.js?v=56"></script>
+<script src="parts.js?v=56"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

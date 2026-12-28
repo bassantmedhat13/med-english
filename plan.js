@@ -16,25 +16,24 @@ function renderPlan() {
   const doneToday = st.date === todayKey();
   const mins = (nl ? 6 : 0) + Math.min(10, Math.ceil(due.length * 0.4)) + 3;
   const doneCount = doneLessons().length;
+  const title = doneToday ? "خلصت خطة النهاردة ✓" : (nl ? nl.t : "كل الدروس خلصت");
+  const kicker = doneToday ? "خطة النهاردة" : "اعملي إيه النهاردة";
   hero.innerHTML = `<div class="hero ${doneToday ? "hero-done" : ""}">
-    <div class="hero-top"><span class="hero-kicker">خطة النهاردة</span><span class="hero-time">~${arNum(mins)} دقيقة</span></div>
-    <h2 class="hero-title">${doneToday ? "خلصت خطة النهاردة ✓" : (nl ? nl.t : "كل الدروس خلصت")}</h2>
-    <p class="hero-sub">${doneCount} من ${arNum(LESSONS.length)} درس · ${due.length ? arNum(due.length) + " كلمة مستحقة للمراجعة" : "مفيش مراجعة مستحقة"}</p>
-    <div class="planrows">
-      <div class="planrow"><span class="pn">١</span><span class="pt">${nl ? "درس: " + nl.t : "كل الدروس خلصت"}</span><button class="pgo" id="planLesson" ${nl ? "" : "disabled"}>ابدأ</button></div>
-      <div class="planrow"><span class="pn">٢</span><span class="pt">مراجعة ${arNum(due.length)} كلمة</span><button class="pgo" id="planReview" ${due.length ? "" : "disabled"}>راجع</button></div>
-      <div class="planrow"><span class="pn">٣</span><span class="pt">تمرين نطق ٣ دقايق</span><button class="pgo" id="planDrill">تمرين</button></div>
-    </div>
-    <button class="herobtn" id="planDone">${doneToday ? "تم النهاردة ✓" : "خلصت خطة النهاردة"}</button>
+    <div class="hero-top"><span class="hero-kicker">${kicker}</span><span class="hero-time">~${arNum(mins)} دقيقة</span></div>
+    <h2 class="hero-title">${title}</h2>
+    <p class="hero-sub">${nl && !doneToday ? "الدرس الجاي" : (doneCount + " من " + arNum(LESSONS.length) + " درس")} · ${due.length ? arNum(due.length) + " كلمة مستحقة للمراجعة" : "مفيش مراجعة مستحقة"}</p>
+    <button class="herobtn" id="planLesson" ${nl ? "" : "disabled"}>${doneToday ? "افتحي الدرس تاني" : "ابدأ الدرس"}</button>
+    ${due.length ? `<button class="herobtn alt" id="planReview">راجع ${arNum(Math.min(due.length, 10))} كلمة</button>` : ""}
+    <button class="herobtn alt" id="planDone">${doneToday ? "تم النهاردة ✓" : "خلصت خطة النهاردة"}</button>
   </div>`;
   $("#planLesson").addEventListener("click", () => { if (nl) openLesson(nl.id); });
-  $("#planReview").addEventListener("click", () => {
+  const rv = $("#planReview");
+  if (rv) rv.addEventListener("click", () => {
     const list = dueList();
     if (!list.length) return;
     showView("drill");
     startDrill("stress", list.slice(0, 10));
   });
-  $("#planDrill").addEventListener("click", () => { showView("drill"); startDrill("full"); });
   $("#planDone").addEventListener("click", () => {
     const s = planState();
     const today = todayKey();
